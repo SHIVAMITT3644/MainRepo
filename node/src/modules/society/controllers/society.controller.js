@@ -33,7 +33,7 @@ const getAllSocieties = async (req, res, next) => {
 // Get society by ID
 const getSocietyById = async (req, res, next) => {
     try {
-        const society = await societyService.getSocietyById(req.params.societyId);
+        const society = await societyService.getSocietyById(req.params.id);
 
         res.status(200).json({
             success: true,
@@ -48,7 +48,7 @@ const getSocietyById = async (req, res, next) => {
 const updateSociety = async (req, res, next) => {
     try {
         const society = await societyService.updateSociety(
-            req.params.societyId,
+            req.params.id,
             req.body
         );
 
@@ -65,7 +65,7 @@ const updateSociety = async (req, res, next) => {
 // Delete society
 const deleteSociety = async (req, res, next) => {
     try {
-        const society = await societyService.deleteSociety(req.params.societyId);
+        const society = await societyService.deleteSociety(req.params.id);
 
         res.status(200).json({
             success: true,
