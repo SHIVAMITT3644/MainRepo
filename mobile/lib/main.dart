@@ -1,7 +1,27 @@
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
-void main() {
+import 'api/api_client.dart';
+import 'common/colors/app_colors.dart';
+import 'common/services/session_service.dart';
+import 'routes/app_pages.dart';
+import 'routes/app_routes.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Register session service and restore saved login.
+  final sessionService = Get.put(
+    SessionService(),
+    permanent: true,
+  );
+
+  await sessionService.restoreSession();
+
+  // Register API client after session restoration.
+  Get.put(ApiClient(), permanent: true);
+
   runApp(const MyApp());
 }
 
@@ -10,60 +30,18 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return GetMaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Mera Ghar',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.deepPurple,
-        ),
         useMaterial3: true,
-      ),
-      home: const MyHomePage(),
-    );
-  }
-}
-
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key});
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int counter = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Mera Ghar'),
-      ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text(
-              'Welcome to Mera Ghar!',
-              style: TextStyle(fontSize: 22),
-            ),
-            const SizedBox(height: 15),
-            Text(
-              'Counter: $counter',
-              style: const TextStyle(fontSize: 20),
-            ),
-          ],
+        scaffoldBackgroundColor: AppColors.background,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: AppColors.primary,
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          setState(() {
-            counter++;
-          });
-        },
-        child: const Icon(Icons.add),
-      ),
+      initialRoute: AppRoutes.splash,
+      getPages: AppPages.pages,
     );
   }
 }
