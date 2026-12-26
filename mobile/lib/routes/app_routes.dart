@@ -9,4 +9,5 @@ class AppRoutes {
   // Guard dashboard
   static const String dashboardGuard = '/dashboard-guard';
   static const String announcements = '/announcements';
+  static const String createDelivery = '/create-delivery';
 }

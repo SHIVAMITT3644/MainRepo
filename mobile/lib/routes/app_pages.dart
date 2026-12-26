@@ -4,8 +4,9 @@ import 'package:get/get.dart';
 import '../modules/splash/view/splash_screen.dart';
 import '../modules/auth/view/login_screen.dart';
 import '../modules/dashboard_user/view/dashboard_user_screen.dart';
-import '../modules/dashboard_guard/view/dashboard_guard_screen.dart';
+import '../modules/guardApp/dashboard_guard/view/dashboard_guard_screen.dart';
 import '../modules/announcement/view/announcements_screen.dart';
+import '../modules/delivery/view/delivery_form_screen.dart';
 
 import 'app_routes.dart';
 
@@ -32,6 +33,10 @@ class AppPages {
     GetPage(
       name: AppRoutes.announcements,
       page: () => AnnouncementsScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.createDelivery,
+      page: () => const DeliveryFormScreen(),
     ),
   ];
 }

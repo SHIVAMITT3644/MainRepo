@@ -35,8 +35,11 @@ class ApiEndpoints {
   // Gate Passes
   static const String gatePasses = '/gate-passes';
   static const String myGatePasses = '/gate-passes/my-passes';
-  static const String pendingGatePassApprovals =
-      '/gate-passes/pending-approvals';
+  static const String pendingGatePassApprovals = '/gate-passes/pending-approvals';
+
+    // Deliveries
+  static const String deliveries = '/deliveries';
+  static const String myDeliveries = '/deliveries/my-deliveries';
 
   // Services
   static const String services = '/services';

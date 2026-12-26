@@ -47,8 +47,43 @@ class GatePassApiService {
       ApiEndpoints.myGatePasses,
     );
 
+    return _parseGatePassList(response, 'Gate Pass history');
+  }
+
+  Future<List<GatePassModel>> getPendingGatePassApprovals() async {
+    final response = await _apiClient.apiGet(
+      ApiEndpoints.pendingGatePassApprovals,
+    );
+
+    return _parseGatePassList(response, 'Pending Gate Pass approvals');
+  }
+
+  Future<GatePassModel> updateGatePassApproval({
+    required String gatePassId,
+    required String status,
+  }) async {
+    final response = await _apiClient.apiPatch(
+      '${ApiEndpoints.gatePasses}/$gatePassId/approval',
+      body: {
+        'status': status,
+      },
+    );
+
+    if (response is! Map || response['data'] is! Map) {
+      throw Exception('Invalid Gate Pass approval response.');
+    }
+
+    return GatePassModel.fromJson(
+      Map<String, dynamic>.from(response['data']),
+    );
+  }
+
+  List<GatePassModel> _parseGatePassList(
+    dynamic response,
+    String responseName,
+  ) {
     if (response is! Map || response['data'] is! List) {
-      throw Exception('Invalid Gate Pass history response.');
+      throw Exception('Invalid $responseName response.');
     }
 
     final List<dynamic> data = response['data'];

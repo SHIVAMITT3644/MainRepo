@@ -1,4 +1,3 @@
-
 class FlatModel {
   final String? id;
   final String? societyId;
@@ -7,6 +6,8 @@ class FlatModel {
   final String? flatNumber;
   final String? bhkType;
   final String? status;
+  final String? ownerName;
+  final String? ownerMobileNumber;
 
   FlatModel({
     this.id,
@@ -16,6 +17,8 @@ class FlatModel {
     this.flatNumber,
     this.bhkType,
     this.status,
+    this.ownerName,
+    this.ownerMobileNumber,
   });
 
   factory FlatModel.fromJson(Map<String, dynamic> json) {
@@ -29,6 +32,12 @@ class FlatModel {
       flatNumber: json['flatNumber']?.toString(),
       bhkType: json['bhkType']?.toString(),
       status: json['status']?.toString(),
+      ownerName: json['ownerId'] is Map
+          ? json['ownerId']['name']?.toString()
+          : null,
+      ownerMobileNumber: json['ownerId'] is Map
+          ? json['ownerId']['mobileNumber']?.toString()
+          : null,
     );
   }
 

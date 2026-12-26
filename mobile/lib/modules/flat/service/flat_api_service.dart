@@ -8,10 +8,12 @@ import '../model/flat_model.dart';
 class FlatApiService {
   final ApiClient _apiClient = Get.find<ApiClient>();
 
+  Future<List<FlatModel>> getAllFlats() async {
+    return getMyFlats();
+  }
+
   Future<List<FlatModel>> getMyFlats() async {
-    final response = await _apiClient.apiGet(
-      ApiEndpoints.flats,
-    );
+    final response = await _apiClient.apiGet(ApiEndpoints.flats);
 
     debugPrint('========== MY FLATS RESPONSE ==========');
     debugPrint('$response');
@@ -23,11 +25,7 @@ class FlatApiService {
     final List<dynamic> data = response['data'];
 
     final flats = data
-        .map(
-          (item) => FlatModel.fromJson(
-            Map<String, dynamic>.from(item),
-          ),
-        )
+        .map((item) => FlatModel.fromJson(Map<String, dynamic>.from(item)))
         .toList();
 
     debugPrint('TOTAL FLATS: ${flats.length}');

@@ -7,7 +7,14 @@ const create = async (vehicleData) => {
 
 const findAll = async (societyId) => {
     return await Vehicle.find({ societyId })
-        .populate('flatId', 'blockNumber flatNumber bhkType')
+        .populate({
+            path: 'flatId',
+            select: 'blockNumber flatNumber bhkType ownerId',
+            populate: {
+                path: 'ownerId',
+                select: 'name mobileNumber'
+            }
+        })
         .sort({ createdAt: -1 });
 };
 

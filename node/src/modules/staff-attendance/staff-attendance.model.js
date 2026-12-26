@@ -1,4 +1,3 @@
-
 const mongoose = require('mongoose');
 
 const staffAttendanceSchema = new mongoose.Schema(
@@ -23,14 +22,34 @@ const staffAttendanceSchema = new mongoose.Schema(
 
         attendanceDate: {
             type: Date,
-            required: true,
-            default: Date.now
+            required: true
         },
 
         status: {
             type: String,
             enum: ['present', 'absent'],
-            required: true
+            required: true,
+            default: 'absent'
+        },
+
+        markedIn: {
+            type: Boolean,
+            default: false
+        },
+
+        markedOut: {
+            type: Boolean,
+            default: false
+        },
+
+        entryTime: {
+            type: Date,
+            default: null
+        },
+
+        exitTime: {
+            type: Date,
+            default: null
         },
 
         markedBy: {

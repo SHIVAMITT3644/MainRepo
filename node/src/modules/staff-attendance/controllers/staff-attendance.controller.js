@@ -1,14 +1,11 @@
-
 const attendanceService = require('../services/staff-attendance.service');
 
-// Convert YYYY-MM-DD into the stored India-time day boundary.
 const parseIndiaDate = (dateString) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
         return null;
     }
 
     const [year, month, day] = dateString.split('-').map(Number);
-
     const checkDate = new Date(Date.UTC(year, month - 1, day));
 
     if (
@@ -19,15 +16,14 @@ const parseIndiaDate = (dateString) => {
         return null;
     }
 
-    // India UTC offset: +05:30
     return new Date(
         Date.UTC(year, month - 1, day) - (5.5 * 60 * 60 * 1000)
     );
 };
 
-const markAttendance = async (req, res, next) => {
+const checkIn = async (req, res, next) => {
     try {
-        const attendance = await attendanceService.markAttendance(
+        const attendance = await attendanceService.checkIn(
             req.user.societyId,
             req.user,
             req.body
@@ -35,7 +31,25 @@ const markAttendance = async (req, res, next) => {
 
         return res.status(201).json({
             success: true,
-            message: 'Attendance marked successfully',
+            message: 'Staff checked in successfully',
+            data: attendance
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+const checkOut = async (req, res, next) => {
+    try {
+        const attendance = await attendanceService.checkOut(
+            req.params.id,
+            req.user.societyId,
+            req.user
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: 'Staff checked out successfully',
             data: attendance
         });
     } catch (error) {
@@ -112,8 +126,32 @@ const getAttendanceById = async (req, res, next) => {
     }
 };
 
+const getStaffCalendar = async (req, res, next) => {
+    try {
+        const calendar = await attendanceService.getStaffCalendar(
+            req.user.societyId,
+            req.user,
+            {
+                staffId: req.query.staffId,
+                flatId: req.query.flatId,
+                month: req.query.month,
+                year: req.query.year
+            }
+        );
+
+        return res.status(200).json({
+            success: true,
+            data: calendar
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
-    markAttendance,
+    checkIn,
+    checkOut,
     getAllAttendance,
-    getAttendanceById
+    getAttendanceById,
+    getStaffCalendar
 };

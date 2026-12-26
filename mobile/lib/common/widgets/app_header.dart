@@ -1,6 +1,6 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../colors/app_colors.dart';
 
 class AppHeader extends StatelessWidget implements PreferredSizeWidget {
@@ -10,6 +10,7 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onLogoutTap;
   final bool isPrefixPresent;
   final bool showBackButton;
+  final bool showMenuButton;
   final Color? color;
 
   const AppHeader({
@@ -20,7 +21,8 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
     this.onLogoutTap,
     this.isPrefixPresent = true,
     this.showBackButton = false,
-    this.color
+    this.showMenuButton = false,
+    this.color,
   });
 
   @override
@@ -38,23 +40,29 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
       title: Row(
         children: [
           GestureDetector(
-  onTap: showBackButton ? () => Get.back() : onProfileTap,
-  child: showBackButton
-      ? const Icon(
-          Icons.arrow_back_ios_new_rounded,
-          color: AppColors.textPrimary,
-          size: 23,
-        )
-      : const CircleAvatar(
-          radius: 23,
-          backgroundColor: AppColors.softPink,
-          child: Icon(
-            Icons.person_rounded,
-            color: AppColors.primary,
-            size: 27,
+            onTap: showBackButton ? () => Get.back() : onProfileTap,
+            child: showBackButton
+                ? const Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    color: AppColors.textPrimary,
+                    size: 23,
+                  )
+                : showMenuButton
+                ? const Icon(
+                    Icons.menu_rounded,
+                    color: AppColors.textPrimary,
+                    size: 29,
+                  )
+                : const CircleAvatar(
+                    radius: 23,
+                    backgroundColor: AppColors.softPink,
+                    child: Icon(
+                      Icons.person_rounded,
+                      color: AppColors.primary,
+                      size: 27,
+                    ),
+                  ),
           ),
-        ),
-),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -63,30 +71,30 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
               children: [
                 if (title != null)
                   RichText(
-  maxLines: 1,
-  overflow: TextOverflow.ellipsis,
-  text: TextSpan(
-    children: [
-       if (isPrefixPresent)
-    const TextSpan(
-      text: 'Hii, ',
-      style: TextStyle(
-        fontSize: 18,
-        fontWeight: FontWeight.w600,
-        color: AppColors.primary,
-      ),
-    ),
-      TextSpan(
-        text:title!.trim().split(' ').first,
-        style: const TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-          color: AppColors.textPrimary,
-        ),
-      ),
-    ],
-  ),
-),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    text: TextSpan(
+                      children: [
+                        if (isPrefixPresent)
+                          const TextSpan(
+                            text: 'Hii, ',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        TextSpan(
+                          text: title!.trim().split(' ').first,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 if (subtitle != null)
                   Text(
                     subtitle!,
@@ -102,16 +110,6 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
           ),
         ],
       ),
-      actions: [
-        IconButton(
-          onPressed: onLogoutTap,
-          icon: const Icon(
-            Icons.logout_rounded,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(width: 8),
-      ],
     );
   }
 }

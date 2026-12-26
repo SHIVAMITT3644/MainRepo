@@ -163,8 +163,15 @@ const createGatePass = async ({
 };
 
 const getMyPasses = async (userId, societyId) => {
-    const passes = await gatePassRepository.findByUser(
-        userId,
+    const flats = await Flat.find({
+        ownerId: userId,
+        societyId
+    }).select('_id');
+
+    const flatIds = flats.map((flat) => flat._id);
+
+    const passes = await gatePassRepository.findByFlats(
+        flatIds,
         societyId
     );
 
@@ -196,7 +203,11 @@ const getPendingApprovals = async (userId, societyId) => {
         updatedPasses.push(await refreshPassStatus(pass));
     }
 
-    return updatedPasses;
+    return updatedPasses.filter(
+        (pass) =>
+            pass.approvalStatus === 'pending' &&
+            pass.gatePassStatus === 'active'
+    );
 };
 
 const getAllGatePasses = async (societyId) => {
@@ -288,6 +299,56 @@ const updateApproval = async ({
     return updatedPass;
 };
 
+const checkOutGatePass = async ({ id, societyId }) => {
+    validateObjectId(id, 'gate pass ID');
+
+    let pass = await gatePassRepository.findById(id, societyId);
+
+    if (!pass) {
+        throw createError('Gate pass not found', 404);
+    }
+
+    pass = await refreshPassStatus(pass);
+
+    if (pass.approvalStatus !== 'approved') {
+        throw createError(
+            'Only approved gate passes can be checked out',
+            400
+        );
+    }
+
+    if (!pass.checkedIn) {
+        throw createError(
+            'This visitor has not been checked in',
+            400
+        );
+    }
+
+    if (pass.gatePassStatus !== 'active') {
+        throw createError(
+            'This gate pass is already expired',
+            400
+        );
+    }
+
+    const updatedPass = await gatePassRepository.updateIfCheckedIn(
+        id,
+        societyId,
+        {
+            gatePassStatus: 'expired'
+        }
+    );
+
+    if (!updatedPass) {
+        throw createError(
+            'This gate pass has already been checked out or expired',
+            409
+        );
+    }
+
+    return updatedPass;
+};
+
 const checkInGatePass = async ({
     id,
     societyId,
@@ -314,6 +375,29 @@ const checkInGatePass = async ({
         throw createError('This gate pass has expired', 400);
     }
 
+    const now = new Date();
+    const validFrom = new Date(
+        `${pass.visitDate}T${pass.startTime}:00+05:30`
+    );
+    const validUntil = new Date(pass.expiresAt);
+
+    if (Number.isNaN(validFrom.getTime()) ||
+        Number.isNaN(validUntil.getTime())) {
+        throw createError('Invalid gate pass validity period', 400);
+    }
+
+    if (now < validFrom) {
+        throw createError(
+            'This gate pass is not valid yet. Entry is allowed from the scheduled start time.',
+            400
+        );
+    }
+
+    if (now >= validUntil) {
+        await refreshPassStatus(pass);
+        throw createError('This gate pass has expired', 400);
+    }
+
     if (pass.checkedIn) {
         throw createError('This visitor has already checked in', 409);
     }
@@ -324,7 +408,7 @@ const checkInGatePass = async ({
         {
             checkedIn: true,
             checkedInBy: guardId,
-            checkedInAt: new Date()
+            checkedInAt: now
         }
     );
 
@@ -345,5 +429,6 @@ module.exports = {
     getAllGatePasses,
     searchGatePass,
     updateApproval,
-    checkInGatePass
+    checkInGatePass,
+    checkOutGatePass
 };

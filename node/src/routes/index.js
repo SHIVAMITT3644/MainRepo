@@ -307,11 +307,11 @@ router.post(
     vehicleController.createVehicle
 );
 
-// Get all vehicles - Admin only
+// Get all vehicles - Admin and Guard
 router.get(
     '/vehicles',
     authenticate,
-    authorize('admin'),
+    authorize('admin', 'guard'),
     vehicleController.getAllVehicles
 );
 
@@ -416,23 +416,36 @@ router.delete(
 const attendanceController = require('../modules/staff-attendance/controllers/staff-attendance.controller');
 
 const {
-    createAttendanceSchema
+    checkInSchema
 } = require('../modules/staff-attendance/validators/staff-attendance.validation');
 
 
-// ================= STAFF ATTENDANCE ROUTES =================
-
-// Mark attendance - Guard only
+// Guard check-in
 router.post(
-    '/staff-attendance',
+    '/staff-attendance/check-in',
     authenticate,
     authorize('guard'),
-    validate(createAttendanceSchema),
-    attendanceController.markAttendance
+    validate(checkInSchema),
+    attendanceController.checkIn
 );
 
+// Guard check-out
+router.patch(
+    '/staff-attendance/:id/check-out',
+    authenticate,
+    authorize('guard'),
+    attendanceController.checkOut
+);
 
-// Get attendance history - Admin and Flat Owner
+// Flat Owner attendance calendar
+router.get(
+    '/staff-attendance/calendar',
+    authenticate,
+    authorize('flatOwner'),
+    attendanceController.getStaffCalendar
+);
+
+// Attendance history - Admin and Flat Owner
 router.get(
     '/staff-attendance',
     authenticate,
@@ -440,7 +453,7 @@ router.get(
     attendanceController.getAllAttendance
 );
 
-// Get attendance by ID - Admin and Flat Owner
+// Attendance by ID - Admin and Flat Owner
 router.get(
     '/staff-attendance/:id',
     authenticate,
@@ -576,5 +589,69 @@ router.patch(
     gatePassController.checkInGatePass
 );
 
+// Check out visitor - Guard only
+router.patch(
+    '/gate-passes/:id/check-out',
+    authenticate,
+    authorize('guard'),
+    gatePassController.checkOutGatePass
+);
+
+// ================= DELIVERY MODULE =================
+
+const deliveryController = require(
+    '../modules/delivery/controllers/delivery.controller'
+);
+
+const {
+    createDeliverySchema,
+    updateDeliveryOtpSchema,
+    updateDeliveryStatusSchema
+} = require(
+    '../modules/delivery/validators/delivery.validation'
+);
+
+// Create delivery - Flat Owner and Guard
+router.post(
+    '/deliveries',
+    authenticate,
+    authorize('flatOwner', 'guard'),
+    validate(createDeliverySchema),
+    deliveryController.createDelivery
+);
+
+// Get all deliveries for logged-in Flat Owner's flats
+router.get(
+    '/deliveries/my-deliveries',
+    authenticate,
+    authorize('flatOwner'),
+    deliveryController.getMyDeliveries
+);
+
+// Get active deliveries - Guard only
+router.get(
+    '/deliveries',
+    authenticate,
+    authorize('guard'),
+    deliveryController.getGuardDeliveries
+);
+
+// Add or update delivery OTP - Flat Owner only
+router.patch(
+    '/deliveries/:id/otp',
+    authenticate,
+    authorize('flatOwner'),
+    validate(updateDeliveryOtpSchema),
+    deliveryController.updateDeliveryOtp
+);
+
+// Update delivery status - Guard only
+router.patch(
+    '/deliveries/:id/status',
+    authenticate,
+    authorize('guard'),
+    validate(updateDeliveryStatusSchema),
+    deliveryController.updateDeliveryStatus
+);
 
 module.exports = router;

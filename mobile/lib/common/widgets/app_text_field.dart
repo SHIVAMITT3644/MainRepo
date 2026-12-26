@@ -47,8 +47,10 @@ class AppTextField extends StatelessWidget {
   });
 
   Widget _buildTextField() {
-    return SizedBox(
-      height: height ?? 47,
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: height ?? 47,
+      ),
       child: TextFormField(
         controller: controller,
         keyboardType: keyboardType,

@@ -113,6 +113,23 @@ const updateApproval = async (req, res, next) => {
     }
 };
 
+const checkOutGatePass = async (req, res, next) => {
+    try {
+        const pass = await gatePassService.checkOutGatePass({
+            id: req.params.id,
+            societyId: req.user.societyId
+        });
+
+        res.status(200).json({
+            success: true,
+            message: 'Visitor checked out successfully',
+            data: pass
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 const checkInGatePass = async (req, res, next) => {
     try {
         const pass = await gatePassService.checkInGatePass({
@@ -138,5 +155,6 @@ module.exports = {
     getAllGatePasses,
     searchGatePass,
     updateApproval,
-    checkInGatePass
+    checkInGatePass,
+    checkOutGatePass
 };

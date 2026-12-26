@@ -19,7 +19,7 @@ class DashboardBottomNavigation extends StatelessWidget {
   static const List<IconData> _icons = [
     Icons.home_rounded,
     Icons.campaign_rounded,
-    Icons.access_time_rounded,
+    Icons.history_rounded,
     Icons.miscellaneous_services_rounded,
   ];
 

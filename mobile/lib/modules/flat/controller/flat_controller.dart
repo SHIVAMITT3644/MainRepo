@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
@@ -13,7 +12,26 @@ class FlatController extends GetxController {
   final Rxn<FlatModel> selectedFlat = Rxn<FlatModel>();
   final RxBool isLoading = false.obs;
 
-  Future<void> loadMyFlats() async {
+  Future<void>? _loadMyFlatsFuture;
+
+  Future<void> loadMyFlats() {
+    final ongoingRequest = _loadMyFlatsFuture;
+
+    if (ongoingRequest != null) {
+      return ongoingRequest;
+    }
+
+    final request = _fetchMyFlats();
+    _loadMyFlatsFuture = request;
+
+    return request.whenComplete(() {
+      if (identical(_loadMyFlatsFuture, request)) {
+        _loadMyFlatsFuture = null;
+      }
+    });
+  }
+
+  Future<void> _fetchMyFlats() async {
     try {
       isLoading.value = true;
 
@@ -36,8 +54,9 @@ class FlatController extends GetxController {
           message: 'No flat is assigned to your account.',
         );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       debugPrint('FLAT LOADING ERROR: $e');
+      debugPrintStack(stackTrace: stackTrace);
 
       AppSnackbar.error(
         message: e.toString(),

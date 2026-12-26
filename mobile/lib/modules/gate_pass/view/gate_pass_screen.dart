@@ -142,89 +142,82 @@ class GatePassScreen extends StatelessWidget {
   }
 
   Widget _buildCategories() {
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: controller.visitorCategories.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 16,
-        mainAxisSpacing: 16,
-        childAspectRatio: 1.2,
-      ),
-      itemBuilder: (context, index) {
-        final category = controller.visitorCategories[index];
-        final isDelivery = category['type'] == 'delivery';
+  return GridView.builder(
+    shrinkWrap: true,
+    physics: const NeverScrollableScrollPhysics(),
+    itemCount: controller.visitorCategories.length,
+    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: 2,
+      crossAxisSpacing: 16,
+      mainAxisSpacing: 16,
+      childAspectRatio: 1.2,
+    ),
+    itemBuilder: (context, index) {
+      final category = controller.visitorCategories[index];
+      final isDelivery = category['type'] == 'delivery';
 
-        final categoryColor = _categoryColor(index);
-        final iconColor = _categoryIconColor(index);
+      final categoryColor = _categoryColor(index);
+      final iconColor = _categoryIconColor(index);
 
-        return Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: isDelivery
-                ? null
-                : () {
-                    controller.selectVisitorType(
-                      category['type'] as String,
-                    );
+      return Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () {
+            if (isDelivery) {
+              Get.toNamed('/create-delivery');
+              return;
+            }
 
-                    Get.to(
-                      () => GatePassFormScreen(
-                        visitorType: category['type'] as String,
-                      ),
-                    );
-                  },
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(16),
+            controller.selectVisitorType(
+              category['type'] as String,
+            );
+
+            Get.to(
+              () => GatePassFormScreen(
+                visitorType: category['type'] as String,
               ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    height: 51,
-                    width: 51,
-                    decoration: BoxDecoration(
-                      color: categoryColor,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      category['icon'] as IconData,
-                      size: 26,
-                      color: isDelivery ? Colors.grey : iconColor,
-                    ),
+            );
+          },
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.5),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  height: 51,
+                  width: 51,
+                  decoration: BoxDecoration(
+                    color: categoryColor,
+                    shape: BoxShape.circle,
                   ),
-                  const SizedBox(height: 9),
-                  Text(
-                    category['title'] as String,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF252525),
-                    ),
+                  child: Icon(
+                    category['icon'] as IconData,
+                    size: 26,
+                    color: iconColor,
                   ),
-                  if (isDelivery) ...[
-                    const SizedBox(height: 3),
-                    const Text(
-                      'Coming soon',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.grey,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
+                ),
+                const SizedBox(height: 9),
+                Text(
+                  category['title'] as String,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF252525),
+                  ),
+                ),
+              ],
             ),
           ),
-        );
-      },
-    );
-  }
+        ),
+      );
+    },
+  );
+}
 
   Color _categoryColor(int index) {
     const colors = [

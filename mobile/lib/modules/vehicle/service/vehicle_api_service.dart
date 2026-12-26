@@ -7,6 +7,18 @@ import '../model/vehicle_model.dart';
 class VehicleApiService {
   final ApiClient _apiClient = Get.find<ApiClient>();
 
+  Future<List<VehicleModel>> getAllVehicles() async {
+    final response = await _apiClient.apiGet(ApiEndpoints.vehicles);
+
+    if (response is! Map || response['data'] is! List) {
+      throw Exception('Invalid vehicles response.');
+    }
+
+    return (response['data'] as List)
+        .map((item) => VehicleModel.fromJson(Map<String, dynamic>.from(item)))
+        .toList();
+  }
+
   Future<List<VehicleModel>> getVehicles(String flatId) async {
     final response = await _apiClient.apiGet(
       '${ApiEndpoints.vehicles}/by-flat/$flatId',

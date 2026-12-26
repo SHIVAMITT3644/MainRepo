@@ -39,6 +39,7 @@ dependencies:
   animated_bottom_navigation_bar: ^1.4.2
   url_launcher: ^6.3.3
   flutter_contacts: ^2.6.4
+  table_calendar: ^3.3.0
 
 dev_dependencies:
   flutter_test:

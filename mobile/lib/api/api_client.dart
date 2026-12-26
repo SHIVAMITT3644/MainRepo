@@ -2,6 +2,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
 import '../common/services/session_service.dart';
@@ -132,7 +133,10 @@ class ApiClient extends GetConnect {
       throw ApiException(
         message: 'No internet connection. Please check your network.',
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('API CLIENT UNEXPECTED ERROR: $e');
+      debugPrintStack(stackTrace: stackTrace);
+
       throw ApiException(
         message: 'Something went wrong. Please try again.',
       );

@@ -1,7 +1,6 @@
-
 const Joi = require('joi');
 
-const createAttendanceSchema = Joi.object({
+const checkInSchema = Joi.object({
     flatId: Joi.string()
         .hex()
         .length(24)
@@ -10,13 +9,9 @@ const createAttendanceSchema = Joi.object({
     staffId: Joi.string()
         .hex()
         .length(24)
-        .required(),
-
-    status: Joi.string()
-        .valid('present', 'absent')
         .required()
 }).unknown(false);
 
 module.exports = {
-    createAttendanceSchema
+    checkInSchema
 };

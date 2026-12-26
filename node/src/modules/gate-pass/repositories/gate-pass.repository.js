@@ -8,7 +8,14 @@ const findByPasscode = async (passcode, societyId) => {
     return await GatePass.findOne({
         passcode,
         societyId
-    }).populate('flatId', 'blockNumber flatNumber ownerId');
+    }).populate({
+        path: 'flatId',
+        select: 'blockNumber flatNumber ownerId',
+        populate: {
+            path: 'ownerId',
+            select: 'name mobileNumber'
+        }
+    });
 };
 
 const findById = async (id, societyId) => {
@@ -21,12 +28,13 @@ const findById = async (id, societyId) => {
         .populate('checkedInBy', 'name');
 };
 
-const findByUser = async (userId, societyId) => {
+const findByFlats = async (flatIds, societyId) => {
     return await GatePass.find({
-        createdBy: userId,
+        flatId: { $in: flatIds },
         societyId
     })
-        .populate('flatId', 'blockNumber flatNumber')
+        .populate('flatId', 'blockNumber flatNumber ownerId')
+        .populate('createdBy', 'name')
         .sort({ createdAt: -1 });
 };
 
@@ -34,7 +42,8 @@ const findPendingApprovals = async (flatIds, societyId) => {
     return await GatePass.find({
         flatId: { $in: flatIds },
         societyId,
-        approvalStatus: 'pending'
+        approvalStatus: 'pending',
+        gatePassStatus: 'active'
     })
         .populate('flatId', 'blockNumber flatNumber')
         .populate('createdBy', 'name')
@@ -93,14 +102,34 @@ const updateIfNotCheckedIn = async (id, societyId, updateData) => {
     ).populate('flatId', 'blockNumber flatNumber');
 };
 
+const updateIfCheckedIn = async (id, societyId, updateData) => {
+    return await GatePass.findOneAndUpdate(
+        {
+            _id: id,
+            societyId,
+            checkedIn: true,
+            gatePassStatus: 'active'
+        },
+        { $set: updateData },
+        {
+            new: true,
+            runValidators: true
+        }
+    )
+        .populate('flatId', 'blockNumber flatNumber ownerId')
+        .populate('createdBy', 'name')
+        .populate('checkedInBy', 'name');
+};
+
 module.exports = {
     create,
     findByPasscode,
     findById,
-    findByUser,
+    findByFlats,
     findPendingApprovals,
     findAllBySociety,
     updateById,
     updateIfPending,
-    updateIfNotCheckedIn
+    updateIfNotCheckedIn,
+    updateIfCheckedIn
 };

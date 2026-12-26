@@ -127,12 +127,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 30),
 
               _buildDomesticStaffSection(),
+const SizedBox(height: 30),
+              _buildLogoutButton(),
+              const SizedBox(height: 30),
             ],
           ),
         );
       }),
     );
   }
+
 
   Widget _buildProfileCard({required String name, required String role}) {
     return Container(
@@ -945,6 +949,35 @@ void _confirmDeleteDomesticStaff(DomesticStaffModel staff) {
         ],
       );
     },
+  );
+}
+
+Widget _buildLogoutButton() {
+  return Center(
+    child: ElevatedButton(
+      onPressed: () async {
+        await sessionService.clearSession();
+        Get.offAllNamed('/login');
+      },
+      style: ElevatedButton.styleFrom(
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.white,
+        padding: const EdgeInsets.symmetric(
+          horizontal: 40,
+          vertical: 12,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(25),
+        ),
+      ),
+      child: const Text(
+        'Logout',
+        style: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    ),
   );
 }
 

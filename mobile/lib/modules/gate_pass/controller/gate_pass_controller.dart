@@ -22,7 +22,11 @@ class GatePassController extends GetxController {
 
   final RxList<FlatModel> flats = <FlatModel>[].obs;
   final RxList<GatePassModel> gatePasses = <GatePassModel>[].obs;
+  final RxList<GatePassModel> pendingGatePasses =
+      <GatePassModel>[].obs;
 
+  final RxSet<String> updatingApprovalIds = <String>{}.obs;
+  final RxInt selectedGatePassTab = 0.obs;
   final Rxn<FlatModel> selectedFlat = Rxn<FlatModel>();
   final Rxn<GatePassModel> createdGatePass = Rxn<GatePassModel>();
 
@@ -98,12 +102,7 @@ class GatePassController extends GetxController {
         selectedFlat.value = flats.first;
       }
 
-      try {
-        gatePasses.value =
-            await _gatePassApiService.getMyGatePasses();
-      } catch (error) {
-        debugPrint('Gate Pass history error: $error');
-      }
+      await loadGatePassLists(showError: false);
     } catch (error) {
       AppSnackbar.error(
         message: 'Unable to load Gate Pass details.',
@@ -111,6 +110,79 @@ class GatePassController extends GetxController {
       debugPrint('Gate Pass loading error: $error');
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  Future<void> loadGatePassLists({
+    bool showError = true,
+  }) async {
+    try {
+      final results = await Future.wait([
+        _gatePassApiService.getMyGatePasses(),
+        _gatePassApiService.getPendingGatePassApprovals(),
+      ]);
+
+      gatePasses.assignAll(results[0]);
+      pendingGatePasses.assignAll(results[1]);
+    } catch (error) {
+      debugPrint('Gate Pass list loading error: $error');
+
+      if (showError) {
+        AppSnackbar.error(
+          message: 'Unable to refresh Gate Pass lists.',
+        );
+      }
+    }
+  }
+
+  Future<bool> updateApproval({
+    required GatePassModel pass,
+    required String status,
+  }) async {
+    final passId = pass.id;
+
+    if (passId == null || passId.isEmpty) {
+      AppSnackbar.error(
+        message: 'Invalid Gate Pass.',
+      );
+      return false;
+    }
+
+    if (status != 'approved' && status != 'rejected') {
+      return false;
+    }
+
+    if (updatingApprovalIds.contains(passId)) {
+      return false;
+    }
+
+    updatingApprovalIds.add(passId);
+
+    try {
+      await _gatePassApiService.updateGatePassApproval(
+        gatePassId: passId,
+        status: status,
+      );
+
+      await loadGatePassLists(showError: false);
+
+      AppSnackbar.success(
+        message: status == 'approved'
+            ? 'Gate Pass approved successfully.'
+            : 'Gate Pass rejected successfully.',
+      );
+
+      return true;
+    } catch (error) {
+      debugPrint('Gate Pass approval error: $error');
+
+      AppSnackbar.error(
+        message: 'Unable to update Gate Pass approval.',
+      );
+
+      return false;
+    } finally {
+      updatingApprovalIds.remove(passId);
     }
   }
 
@@ -218,7 +290,6 @@ class GatePassController extends GetxController {
       );
 
       createdGatePass.value = gatePass;
-
       gatePasses.insert(0, gatePass);
 
       return gatePass;
