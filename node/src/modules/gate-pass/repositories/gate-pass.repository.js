@@ -1,0 +1,106 @@
+const GatePass = require('../gate-pass.model');
+
+const create = async (passData) => {
+    return await GatePass.create(passData);
+};
+
+const findByPasscode = async (passcode, societyId) => {
+    return await GatePass.findOne({
+        passcode,
+        societyId
+    }).populate('flatId', 'blockNumber flatNumber ownerId');
+};
+
+const findById = async (id, societyId) => {
+    return await GatePass.findOne({
+        _id: id,
+        societyId
+    }).populate('flatId', 'blockNumber flatNumber ownerId')
+        .populate('createdBy', 'name email mobileNumber')
+        .populate('approvedBy', 'name')
+        .populate('checkedInBy', 'name');
+};
+
+const findByUser = async (userId, societyId) => {
+    return await GatePass.find({
+        createdBy: userId,
+        societyId
+    })
+        .populate('flatId', 'blockNumber flatNumber')
+        .sort({ createdAt: -1 });
+};
+
+const findPendingApprovals = async (flatIds, societyId) => {
+    return await GatePass.find({
+        flatId: { $in: flatIds },
+        societyId,
+        approvalStatus: 'pending'
+    })
+        .populate('flatId', 'blockNumber flatNumber')
+        .populate('createdBy', 'name')
+        .sort({ createdAt: -1 });
+};
+
+const findAllBySociety = async (societyId) => {
+    return await GatePass.find({ societyId })
+        .populate('flatId', 'blockNumber flatNumber')
+        .populate('createdBy', 'name')
+        .sort({ createdAt: -1 });
+};
+
+const updateById = async (id, societyId, updateData) => {
+    return await GatePass.findOneAndUpdate(
+        { _id: id, societyId },
+        { $set: updateData },
+        {
+            new: true,
+            runValidators: true
+        }
+    )
+        .populate('flatId', 'blockNumber flatNumber ownerId')
+        .populate('createdBy', 'name')
+        .populate('approvedBy', 'name')
+        .populate('checkedInBy', 'name');
+};
+
+const updateIfPending = async (id, societyId, updateData) => {
+    return await GatePass.findOneAndUpdate(
+        {
+            _id: id,
+            societyId,
+            approvalStatus: 'pending'
+        },
+        { $set: updateData },
+        {
+            new: true,
+            runValidators: true
+        }
+    ).populate('flatId', 'blockNumber flatNumber ownerId');
+};
+
+const updateIfNotCheckedIn = async (id, societyId, updateData) => {
+    return await GatePass.findOneAndUpdate(
+        {
+            _id: id,
+            societyId,
+            checkedIn: false
+        },
+        { $set: updateData },
+        {
+            new: true,
+            runValidators: true
+        }
+    ).populate('flatId', 'blockNumber flatNumber');
+};
+
+module.exports = {
+    create,
+    findByPasscode,
+    findById,
+    findByUser,
+    findPendingApprovals,
+    findAllBySociety,
+    updateById,
+    updateIfPending,
+    updateIfNotCheckedIn
+};
