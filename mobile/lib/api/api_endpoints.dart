@@ -28,6 +28,16 @@ class ApiEndpoints {
   // Staff Attendance
   static const String staffAttendance = '/staff-attendance';
 
+  // Support Tickets
+  static const String supportTickets = '/support-tickets';
+  static const String mySupportTickets = '/support-tickets/my-tickets';
+
+  // Gate Passes
+  static const String gatePasses = '/gate-passes';
+  static const String myGatePasses = '/gate-passes/my-passes';
+  static const String pendingGatePassApprovals =
+      '/gate-passes/pending-approvals';
+
   // Services
   static const String services = '/services';
   static const String serviceProviders = '/service-providers';

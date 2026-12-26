@@ -448,6 +448,133 @@ router.get(
     attendanceController.getAttendanceById
 );
 
+// ================= SUPPORT TICKET MODULE =================
+
+const supportTicketController = require(
+    '../modules/support-ticket/controllers/support-ticket.controller'
+);
+
+const {
+    createSupportTicketSchema,
+    updateSupportTicketStatusSchema
+} = require(
+    '../modules/support-ticket/validators/support-ticket.validation'
+);
+
+// Create ticket - Flat Owner only
+router.post(
+    '/support-tickets',
+    authenticate,
+    authorize('flatOwner'),
+    validate(createSupportTicketSchema),
+    supportTicketController.createSupportTicket
+);
+
+// Get my tickets - Flat Owner only
+router.get(
+    '/support-tickets/my-tickets',
+    authenticate,
+    authorize('flatOwner'),
+    supportTicketController.getMyTickets
+);
+
+// Get all society tickets - Admin only
+router.get(
+    '/support-tickets',
+    authenticate,
+    authorize('admin'),
+    supportTicketController.getAllTickets
+);
+
+// Get ticket by ID - Admin and Ticket Owner
+router.get(
+    '/support-tickets/:id',
+    authenticate,
+    authorize('admin', 'flatOwner'),
+    supportTicketController.getSupportTicketById
+);
+
+// Update ticket status - Admin only
+router.patch(
+    '/support-tickets/:id/status',
+    authenticate,
+    authorize('admin'),
+    validate(updateSupportTicketStatusSchema),
+    supportTicketController.updateSupportTicketStatus
+);
+
+
+
+// ================= GATE PASS MODULE =================
+
+const gatePassController = require(
+    '../modules/gate-pass/controllers/gate-pass.controller'
+);
+
+const {
+    createGatePassSchema,
+    updateGatePassApprovalSchema
+} = require(
+    '../modules/gate-pass/validators/gate-pass.validation'
+);
+
+// Create gate pass - Flat Owner and Guard
+router.post(
+    '/gate-passes',
+    authenticate,
+    authorize('flatOwner', 'guard'),
+    validate(createGatePassSchema),
+    gatePassController.createGatePass
+);
+
+// Get passes created by logged-in Flat Owner
+router.get(
+    '/gate-passes/my-passes',
+    authenticate,
+    authorize('flatOwner'),
+    gatePassController.getMyPasses
+);
+
+// Get pending passes for the logged-in Flat Owner's flats
+router.get(
+    '/gate-passes/pending-approvals',
+    authenticate,
+    authorize('flatOwner'),
+    gatePassController.getPendingApprovals
+);
+
+// Search pass by six-digit passcode - Guard only
+router.get(
+    '/gate-passes/search',
+    authenticate,
+    authorize('guard'),
+    gatePassController.searchGatePass
+);
+
+// Get all society gate passes - Guard only
+router.get(
+    '/gate-passes',
+    authenticate,
+    authorize('guard'),
+    gatePassController.getAllGatePasses
+);
+
+// Approve or reject - Destination Flat Owner only
+router.patch(
+    '/gate-passes/:id/approval',
+    authenticate,
+    authorize('flatOwner'),
+    validate(updateGatePassApprovalSchema),
+    gatePassController.updateApproval
+);
+
+// Check in visitor - Guard only
+router.patch(
+    '/gate-passes/:id/check-in',
+    authenticate,
+    authorize('guard'),
+    gatePassController.checkInGatePass
+);
 
 
 module.exports = router;

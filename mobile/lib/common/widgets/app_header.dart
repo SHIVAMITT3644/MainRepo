@@ -10,6 +10,7 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onLogoutTap;
   final bool isPrefixPresent;
   final bool showBackButton;
+  final Color? color;
 
   const AppHeader({
     super.key,
@@ -19,6 +20,7 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
     this.onLogoutTap,
     this.isPrefixPresent = true,
     this.showBackButton = false,
+    this.color
   });
 
   @override
@@ -27,7 +29,7 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      backgroundColor: AppColors.white,
+      backgroundColor: color ?? AppColors.white,
       surfaceTintColor: AppColors.transparent,
       elevation: 0,
       automaticallyImplyLeading: false,

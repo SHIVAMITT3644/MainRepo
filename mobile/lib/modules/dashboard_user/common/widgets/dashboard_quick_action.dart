@@ -27,7 +27,7 @@ class DashboardQuickAction extends StatelessWidget {
         onTap: onTap,
         child: AppContainerCard(
           padding: const EdgeInsets.symmetric(
-  horizontal: 5,
+  horizontal: 1,
   vertical: 8,
 ),
           backgroundColor: backgroundColor,

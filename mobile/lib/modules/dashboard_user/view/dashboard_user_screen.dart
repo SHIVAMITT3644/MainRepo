@@ -1,10 +1,11 @@
+import '../../gate_pass/view/gate_pass_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../profile/view/profile_screen.dart';
 import '../../../common/colors/app_colors.dart';
 import '../../../common/utils/app_texts.dart';
 import '../../../common/widgets/app_header.dart';
-
+import '../../support_ticket/view/support_tickets_screen.dart';
 import '../../announcement/view/announcements_screen.dart';
 import '../../services/controller/services_controller.dart';
 import '../../services/view/services_screen.dart';
@@ -141,17 +142,10 @@ class DashboardUserScreen extends StatelessWidget {
               icon: Icons.qr_code_2_rounded,
               backgroundColor: const Color(0xFFFCEBF3),
               iconBackgroundColor: const Color(0xFFF9DCE9),
-              onTap: () {},
+              onTap: () { Get.to(() => GatePassScreen()); },
             ),
             const SizedBox(width: 10),
-            DashboardQuickAction(
-              title: AppTexts.bookAmenity,
-              icon: Icons.calendar_month_rounded,
-              backgroundColor: const Color(0xFFFFF1E9),
-              iconBackgroundColor: const Color(0xFFFFE1D5),
-              onTap: () {},
-            ),
-            const SizedBox(width: 10),
+            
             DashboardQuickAction(
               title: AppTexts.services,
               icon: Icons.build_rounded,
@@ -171,7 +165,9 @@ class DashboardUserScreen extends StatelessWidget {
               icon: Icons.support_agent_rounded,
               backgroundColor: const Color(0xFFEAF7F3),
               iconBackgroundColor: const Color(0xFFD9EEE7),
-              onTap: () {},
+              onTap: () {
+    Get.to(() => SupportTicketsScreen());
+  },
             ),
           ],
         ),

@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../colors/app_colors.dart';
@@ -14,6 +14,15 @@ class AppTextField extends StatelessWidget {
   final VoidCallback? onVisibilityToggle;
   final double? height;
   final double? iconSize;
+  final Widget? suffixIcon;
+  final VoidCallback? onSuffixIconTap;
+  final bool readOnly;
+  final VoidCallback? onTap;
+  final bool enabled;
+  final int? maxLength;
+  final List<TextInputFormatter>? inputFormatters;
+  final TextCapitalization textCapitalization;
+  final String? Function(String?)? validator;
 
   const AppTextField({
     super.key,
@@ -26,14 +35,30 @@ class AppTextField extends StatelessWidget {
     this.onVisibilityToggle,
     this.height,
     this.iconSize,
+    this.suffixIcon,
+    this.onSuffixIconTap,
+    this.readOnly = false,
+    this.onTap,
+    this.enabled = true,
+    this.maxLength,
+    this.inputFormatters,
+    this.textCapitalization = TextCapitalization.none,
+    this.validator,
   });
 
   Widget _buildTextField() {
     return SizedBox(
       height: height ?? 47,
-      child: TextField(
+      child: TextFormField(
         controller: controller,
         keyboardType: keyboardType,
+        readOnly: readOnly,
+        onTap: onTap,
+        enabled: enabled,
+        maxLength: maxLength,
+        inputFormatters: inputFormatters,
+        textCapitalization: textCapitalization,
+        validator: validator,
         obscureText: isPassword
             ? !(isPasswordVisible?.value ?? false)
             : false,
@@ -47,12 +72,13 @@ class AppTextField extends StatelessWidget {
             color: AppColors.hint,
             fontSize: 16,
           ),
-
-          // Prefix icon inside a pink rounded container
+          counterText: '',
           prefixIcon: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 11,vertical: 7),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 11,
+              vertical: 7,
+            ),
             child: Container(
-              
               height: iconSize ?? 31,
               decoration: BoxDecoration(
                 color: AppColors.softPink,
@@ -65,34 +91,33 @@ class AppTextField extends StatelessWidget {
               ),
             ),
           ),
-
           prefixIconConstraints: const BoxConstraints(
             minWidth: 75,
             minHeight: 70,
           ),
-
-          // Password visibility icon
-          suffixIcon: isPassword
+          suffixIcon: suffixIcon != null
               ? IconButton(
-                  onPressed: onVisibilityToggle,
-                  icon: Icon(
-                    isPasswordVisible?.value == true
-                        ? Icons.visibility
-                        : Icons.visibility_off,
-                    color: AppColors.textSecondary,
-                    size: 25,
-                  ),
+                  onPressed: onSuffixIconTap,
+                  icon: suffixIcon!,
                 )
-              : null,
-
+              : isPassword
+                  ? IconButton(
+                      onPressed: onVisibilityToggle,
+                      icon: Icon(
+                        isPasswordVisible?.value == true
+                            ? Icons.visibility
+                            : Icons.visibility_off,
+                        color: AppColors.textSecondary,
+                        size: 25,
+                      ),
+                    )
+                  : null,
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 12,
             vertical: 18,
           ),
-
           filled: true,
           fillColor: AppColors.white,
-
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(11),
             borderSide: const BorderSide(
@@ -100,12 +125,18 @@ class AppTextField extends StatelessWidget {
               width: 1.2,
             ),
           ),
-
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(11),
             borderSide: const BorderSide(
               color: AppColors.primary,
               width: 1.3,
+            ),
+          ),
+          disabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(11),
+            borderSide: const BorderSide(
+              color: Color(0xFFE0E0E0),
+              width: 1.2,
             ),
           ),
         ),
