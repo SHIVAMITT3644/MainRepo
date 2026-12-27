@@ -12,6 +12,7 @@ class DeliveryApiService {
     required String companyName,
     required String orderId,
     String? otp,
+    String? deliveryPersonName,
   }) async {
     final response = await _apiClient.apiPost(
       ApiEndpoints.deliveries,
@@ -19,6 +20,7 @@ class DeliveryApiService {
         'flatId': flatId,
         'companyName': companyName,
         'orderId': orderId,
+        'deliveryPersonName': deliveryPersonName,
         'otp': otp,
       },
     );

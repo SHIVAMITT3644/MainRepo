@@ -7,7 +7,9 @@ import '../../../../common/widgets/app_header.dart';
 import '../../../../routes/app_routes.dart';
 import '../../daily_pass/view/guard_daily_pass_screen.dart';
 import '../../gate_pass/view/guard_gate_pass_screen.dart';
+import '../../gate_pass/view/guard_create_gate_pass_screen.dart';
 import '../../delivery/view/guard_delivery_screen.dart';
+import '../../delivery/view/guard_create_delivery_screen.dart';
 import '../../phone_directory/view/guard_phone_directory_screen.dart';
 import '../../vehicle_directory/view/guard_vehicle_directory_screen.dart';
 import '../../profile/view/guard_profile_screen.dart';
@@ -99,6 +101,7 @@ class DashboardGuardScreen extends StatelessWidget {
     final controller = Get.put(GuardDashboardController());
 
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       backgroundColor: const Color(0xFFFFF9FC),
       drawer: GuardDrawer(
         onHomeTap: () {
@@ -134,7 +137,7 @@ class DashboardGuardScreen extends StatelessWidget {
             children: [
               Obx(
                 () => AppHeader(
-                  title: 'Guard',
+                  title: _titleForTab(controller.selectedTabIndex.value),
                   subtitle: _subtitleForTab(controller.selectedTabIndex.value),
                   isPrefixPresent: false,
                   showMenuButton: true,
@@ -175,7 +178,7 @@ class DashboardGuardScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
                   const Text(
-                    'Quick Actions',
+                    'Create New',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -183,27 +186,41 @@ class DashboardGuardScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 18),
-                  ListTile(
-                    leading: const Icon(
-                      Icons.verified_user_rounded,
-                      color: AppColors.primary,
+                  Material(
+                    color: Colors.transparent,
+                    child: ListTile(
+                      leading: const Icon(
+                        Icons.person_add_alt_1_rounded,
+                        color: AppColors.primary,
+                      ),
+                      title: const Text('Create Gate Pass'),
+                      trailing: const Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        size: 16,
+                      ),
+                      onTap: () {
+                        Get.back();
+                        Get.to(() => const GuardCreateGatePassScreen());
+                      },
                     ),
-                    title: const Text('Verify Gate Pass'),
-                    onTap: () {
-                      Get.back();
-                      controller.selectTab(0);
-                    },
                   ),
-                  ListTile(
-                    leading: const Icon(
-                      Icons.fact_check_rounded,
-                      color: AppColors.primary,
+                  Material(
+                    color: Colors.transparent,
+                    child: ListTile(
+                      leading: const Icon(
+                        Icons.local_shipping_rounded,
+                        color: AppColors.primary,
+                      ),
+                      title: const Text('Create Delivery Pass'),
+                      trailing: const Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        size: 16,
+                      ),
+                      onTap: () {
+                        Get.back();
+                        Get.to(() => const GuardCreateDeliveryScreen());
+                      },
                     ),
-                    title: const Text('Daily Pass'),
-                    onTap: () {
-                      Get.back();
-                      controller.selectTab(2);
-                    },
                   ),
                 ],
               ),
@@ -231,13 +248,27 @@ class DashboardGuardScreen extends StatelessWidget {
   String _subtitleForTab(int index) {
     switch (index) {
       case 0:
-        return 'Gate pass verification';
+        return 'verify gate passes before entry';
       case 1:
-        return 'Gate Pass';
+        return 'manage Gatepasses';
       case 2:
-        return 'Daily Pass attendance';
+        return 'mark attendance of staff';
       case 3:
-        return 'Delivery management';
+        return 'receive and manage deliveries';
+      default:
+        return 'Guard dashboard';
+    }
+  }
+    String _titleForTab(int index) {
+    switch (index) {
+      case 0:
+        return 'Gate_Pass_Verification';
+      case 1:
+        return 'Gate_Pass_Management';
+      case 2:
+        return 'Daily_Pass_Management';
+      case 3:
+        return 'Delivery_Management';
       default:
         return 'Guard dashboard';
     }

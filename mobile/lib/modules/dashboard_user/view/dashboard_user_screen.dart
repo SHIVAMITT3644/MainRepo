@@ -1,7 +1,9 @@
 import '../../gate_pass/view/gate_pass_screen.dart';
 import '../../activity/view/activity_screen.dart';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../../delivery/view/delivery_form_screen.dart';
 import '../../support_ticket/view/create_support_ticket_screen.dart';
 import '../../support_ticket/controller/support_ticket_controller.dart';
@@ -26,22 +28,21 @@ import '../controller/dashboard_user_controller.dart';
 class DashboardUserScreen extends StatelessWidget {
   DashboardUserScreen({super.key});
 
-  final DashboardUserController controller =
-      Get.put(DashboardUserController());
+  final DashboardUserController controller = Get.put(DashboardUserController());
 
   final GatePassController gatePassController =
-    Get.isRegistered<GatePassController>()
-        ? Get.find<GatePassController>()
-        : Get.put(GatePassController());
+      Get.isRegistered<GatePassController>()
+      ? Get.find<GatePassController>()
+      : Get.put(GatePassController());
 
-  final ServicesController servicesController =
-      Get.put(ServicesController());
+  final ServicesController servicesController = Get.put(ServicesController());
 
   final RxInt selectedTabIndex = 0.obs;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       backgroundColor: AppColors.background,
 
       body: Obx(
@@ -56,38 +57,32 @@ class DashboardUserScreen extends StatelessWidget {
         ),
       ),
 
-      
-    floatingActionButton: FloatingActionButton(
-      onPressed: () {
-        CreateNewBottomSheet.show(
-          context: context,
-          onGatePassTap: () {
-            Get.to(() => GatePassScreen());
-          },
-          onDeliveryTap: () {
-            Get.to(() => const DeliveryFormScreen());
-          },
-          onRequestTicketTap: () {
-            if (!Get.isRegistered<SupportTicketController>()) {
-              Get.put(SupportTicketController());
-            }
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          CreateNewBottomSheet.show(
+            context: context,
+            onGatePassTap: () {
+              Get.to(() => GatePassScreen());
+            },
+            onDeliveryTap: () {
+              Get.to(() => const DeliveryFormScreen());
+            },
+            onRequestTicketTap: () {
+              if (!Get.isRegistered<SupportTicketController>()) {
+                Get.put(SupportTicketController());
+              }
 
-            Get.to(() => const CreateSupportTicketScreen());
-          },
-        );
-      },
-      backgroundColor: AppColors.primary,
-      foregroundColor: AppColors.white,
-      shape: const CircleBorder(),
-      child: const Icon(
-        Icons.add_rounded,
-        size: 30,
+              Get.to(() => const CreateSupportTicketScreen());
+            },
+          );
+        },
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.white,
+        shape: const CircleBorder(),
+        child: const Icon(Icons.add_rounded, size: 30),
       ),
-    ),
 
-
-      floatingActionButtonLocation:
-          FloatingActionButtonLocation.centerDocked,
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
 
       bottomNavigationBar: Obx(
         () => DashboardBottomNavigation(
@@ -112,8 +107,8 @@ class DashboardUserScreen extends StatelessWidget {
             title: controller.userName,
             subtitle: controller.society.value?.name ?? 'Mera Ghar',
             onProfileTap: () {
-  Get.to(() => ProfileScreen());
-},
+              Get.to(() => ProfileScreen());
+            },
             onLogoutTap: controller.logout,
           ),
         ),
@@ -128,18 +123,16 @@ class DashboardUserScreen extends StatelessWidget {
             SliverPadding(
               padding: const EdgeInsets.all(16),
               sliver: SliverList(
-                delegate: SliverChildListDelegate(
-                  [
-                    const DashboardBannerCarousel(),
-                    const SizedBox(height: 22),
-                    _buildQuickActions(),
-                    const SizedBox(height: 24),
-                    _buildPendingApprovals(),
-                    const SizedBox(height: 24),
-                    _buildRecentAnnouncements(),
-                    const SizedBox(height: 20),
-                  ],
-                ),
+                delegate: SliverChildListDelegate([
+                  const DashboardBannerCarousel(),
+                  const SizedBox(height: 22),
+                  _buildQuickActions(),
+                  const SizedBox(height: 24),
+                  _buildPendingApprovals(),
+                  const SizedBox(height: 24),
+                  _buildRecentAnnouncements(),
+                  const SizedBox(height: 20),
+                ]),
               ),
             ),
           ],
@@ -169,22 +162,21 @@ class DashboardUserScreen extends StatelessWidget {
               icon: Icons.qr_code_2_rounded,
               backgroundColor: const Color(0xFFFCEBF3),
               iconBackgroundColor: const Color(0xFFF9DCE9),
-              onTap: () { Get.to(() => GatePassScreen()); },
+              onTap: () {
+                Get.to(() => GatePassScreen());
+              },
             ),
             const SizedBox(width: 10),
-            
+
             DashboardQuickAction(
               title: AppTexts.services,
               icon: Icons.build_rounded,
               backgroundColor: const Color(0xFFEDF7FB),
               iconBackgroundColor: const Color(0xFFDDEEF5),
-             
-                onTap: () {
-                    Get.to(
-                      () => const ServicesScreen(showBackButton: true),
-                    );
-                  },
-              
+
+              onTap: () {
+                Get.to(() => const ServicesScreen(showBackButton: true));
+              },
             ),
             const SizedBox(width: 10),
             DashboardQuickAction(
@@ -193,8 +185,8 @@ class DashboardUserScreen extends StatelessWidget {
               backgroundColor: const Color(0xFFEAF7F3),
               iconBackgroundColor: const Color(0xFFD9EEE7),
               onTap: () {
-    Get.to(() => SupportTicketsScreen());
-  },
+                Get.to(() => SupportTicketsScreen());
+              },
             ),
           ],
         ),
@@ -203,110 +195,108 @@ class DashboardUserScreen extends StatelessWidget {
   }
 
   // Pending Approvals Section
- // Pending Approvals Section
-Widget _buildPendingApprovals() {
+  // Pending Approvals Section
+  Widget _buildPendingApprovals() {
+    return Obx(() {
+      final pendingPasses = gatePassController.pendingGatePasses.toList();
+      final visiblePasses = pendingPasses.take(2).toList();
 
-      return Obx(() 
-      {
-        final pendingPasses = gatePassController.pendingGatePasses.toList();
-        final visiblePasses = pendingPasses.take(2).toList();
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              AppTexts.pendingApprovals,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
-              ),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            AppTexts.pendingApprovals,
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
             ),
-            const SizedBox(height: 12),
+          ),
+          const SizedBox(height: 12),
 
-            if (pendingPasses.isEmpty)
-              AppContainerCard(
-                padding: const EdgeInsets.all(9),
-                borderRadius: 11,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.06),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
+          if (pendingPasses.isEmpty)
+            AppContainerCard(
+              padding: const EdgeInsets.all(9),
+              borderRadius: 11,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.06),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+              child: Row(
+                children: [
+                  Container(
+                    height: 51,
+                    width: 45,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFE8EE),
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: const Icon(
+                      Icons.pending_actions_rounded,
+                      color: AppColors.primary,
+                      size: 31,
+                    ),
+                  ),
+                  const SizedBox(width: 7),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          AppTexts.noPendingApprovals,
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        Text(
+                          AppTexts.allCaughtUp,
+                          style: TextStyle(
+                            fontSize: 15,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
-                child: Row(
-                  children: [
-                    Container(
-                      height: 51,
-                      width: 45,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFE8EE),
-                        borderRadius: BorderRadius.circular(11),
-                      ),
-                      child: const Icon(
-                        Icons.pending_actions_rounded,
-                        color: AppColors.primary,
-                        size: 31,
-                      ),
-                    ),
-                    const SizedBox(width: 7),
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            AppTexts.noPendingApprovals,
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          Text(
-                            AppTexts.allCaughtUp,
-                            style: TextStyle(
-                              fontSize: 15,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              )
-            else ...[
-              ...visiblePasses.map(
-                (pass) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: _buildDashboardPendingApprovalCard(pass),
-                ),
               ),
+            )
+          else ...[
+            ...visiblePasses.map(
+              (pass) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _buildDashboardPendingApprovalCard(pass),
+              ),
+            ),
 
-              if (pendingPasses.length > 2)
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () {
-                      gatePassController.selectedGatePassTab.value = 0;
-                      selectedTabIndex.value = 2;
-                    },
-                    child: const Text(
-                      'View All',
-                      style: TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
+            if (pendingPasses.length > 2)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () {
+                    gatePassController.selectedGatePassTab.value = 0;
+                    selectedTabIndex.value = 2;
+                  },
+                  child: const Text(
+                    'View All',
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
-            ],
+              ),
           ],
-        );
-      });
-    }
+        ],
+      );
+    });
+  }
 
   // Recent Announcements Section
   Widget _buildRecentAnnouncements() {
@@ -330,11 +320,7 @@ Widget _buildPendingApprovals() {
               () => controller.showViewAll
                   ? TextButton(
                       onPressed: () {
-                        Get.to(
-                          () => AnnouncementsScreen(
-                            showBackButton: true,
-                          ),
-                        );
+                        Get.to(() => AnnouncementsScreen(showBackButton: true));
                       },
                       child: const Text(
                         AppTexts.viewAll,
@@ -355,9 +341,7 @@ Widget _buildPendingApprovals() {
             return const Center(
               child: Padding(
                 padding: EdgeInsets.all(20),
-                child: CircularProgressIndicator(
-                  color: AppColors.primary,
-                ),
+                child: CircularProgressIndicator(color: AppColors.primary),
               ),
             );
           }
@@ -366,10 +350,7 @@ Widget _buildPendingApprovals() {
 
           if (announcement == null) {
             return AppContainerCard(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 20,
-                vertical: 22,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
               borderRadius: 20,
               boxShadow: [
                 BoxShadow(
@@ -430,153 +411,152 @@ Widget _buildPendingApprovals() {
       ],
     );
   }
-Widget _buildDashboardPendingApprovalCard(GatePassModel pass) {
-  final passId = pass.id;
 
-  return Obx(() {
-    final isUpdating = passId != null &&
-        gatePassController.updatingApprovalIds.contains(passId);
+  Widget _buildDashboardPendingApprovalCard(GatePassModel pass) {
+    final passId = pass.id;
 
-    return AppContainerCard(
-      padding: const EdgeInsets.all(13),
-      borderRadius: 15,
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.06),
-          blurRadius: 7,
-          offset: const Offset(0, 3),
-        ),
-      ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                height: 43,
-                width: 43,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFFEDF3),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.person_outline_rounded,
-                  color: AppColors.primary,
-                  size: 26,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      pass.visitorName ?? 'Visitor',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    Text(
-                      'Pass ${pass.passcode ?? '-'}',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFF4DF),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const Text(
-                  'PENDING',
-                  style: TextStyle(
-                    color: Color(0xFFE5A52E),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+    return Obx(() {
+      final isUpdating =
+          passId != null &&
+          gatePassController.updatingApprovalIds.contains(passId);
+
+      return AppContainerCard(
+        padding: const EdgeInsets.all(13),
+        borderRadius: 15,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 7,
+            offset: const Offset(0, 3),
+          ),
+        ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  height: 43,
+                  width: 43,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFFFEDF3),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.person_outline_rounded,
+                    color: AppColors.primary,
+                    size: 26,
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            'Reason: ${pass.visitPurpose?.isNotEmpty == true ? pass.visitPurpose : '-'}',
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 13,
-              color: AppColors.textSecondary,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        pass.visitorName ?? 'Visitor',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        'Pass ${pass.passcode ?? '-'}',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF4DF),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Text(
+                    'PENDING',
+                    style: TextStyle(
+                      color: Color(0xFFE5A52E),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: isUpdating
-                      ? null
-                      : () => gatePassController.updateApproval(
+            const SizedBox(height: 10),
+            Text(
+              'Reason: ${pass.visitPurpose?.isNotEmpty == true ? pass.visitPurpose : '-'}',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: isUpdating
+                        ? null
+                        : () => gatePassController.updateApproval(
                             pass: pass,
                             status: 'approved',
                           ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF4CAF50),
-                    foregroundColor: AppColors.white,
-                    disabledBackgroundColor:
-                        const Color(0xFF4CAF50).withValues(alpha: 0.6),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(9),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF4CAF50),
+                      foregroundColor: AppColors.white,
+                      disabledBackgroundColor: const Color(0xFF4CAF50)
+                          .withValues(alpha: 0.6),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(9),
+                      ),
                     ),
+                    child: const Text('APPROVE'),
                   ),
-                  child: const Text('APPROVE'),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: isUpdating
-                      ? null
-                      : () => gatePassController.updateApproval(
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: isUpdating
+                        ? null
+                        : () => gatePassController.updateApproval(
                             pass: pass,
                             status: 'rejected',
                           ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFEF4444),
-                    foregroundColor: AppColors.white,
-                    disabledBackgroundColor:
-                        const Color(0xFFEF4444).withValues(alpha: 0.6),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(9),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFEF4444),
+                      foregroundColor: AppColors.white,
+                      disabledBackgroundColor: const Color(0xFFEF4444)
+                          .withValues(alpha: 0.6),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(9),
+                      ),
                     ),
+                    child: const Text('REJECT'),
                   ),
-                  child: const Text('REJECT'),
                 ),
-              ),
-            ],
-          ),
-          if (isUpdating)
-            const Padding(
-              padding: EdgeInsets.only(top: 8),
-              child: LinearProgressIndicator(
-                color: AppColors.primary,
-              ),
+              ],
             ),
-        ],
-      ),
-    );
-  });
-}
-
+            if (isUpdating)
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: LinearProgressIndicator(color: AppColors.primary),
+              ),
+          ],
+        ),
+      );
+    });
+  }
 }

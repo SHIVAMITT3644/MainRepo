@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../../domestic_staff/controller/domestic_staff_controller.dart';
 import '../../domestic_staff/model/domestic_staff_model.dart';
 import '../../domestic_staff/view/add_domestic_staff_screen.dart';
@@ -45,8 +46,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         : Get.put(FamilyMemberController());
 
     dashboardController = Get.isRegistered<DashboardUserController>()
-    ? Get.find<DashboardUserController>()
-    : Get.put(DashboardUserController());
+        ? Get.find<DashboardUserController>()
+        : Get.put(DashboardUserController());
 
     domesticStaffController = Get.isRegistered<DomesticStaffController>()
         ? Get.find<DomesticStaffController>()
@@ -57,13 +58,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
         : Get.put(VehicleController());
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted || !sessionService.isLoggedIn) return;
+
       if (flatController.flats.isEmpty) {
         await flatController.loadMyFlats();
       }
+
+      if (!mounted || !sessionService.isLoggedIn) return;
+
+      final flatId = flatController.selectedFlatId;
+
       await dashboardController.loadSociety();
-      await familyController.loadFamilyMembers(flatController.selectedFlatId);
-      await vehicleController.loadVehicles(flatController.selectedFlatId);
-      await domesticStaffController.loadStaff(flatController.selectedFlatId);
+
+      if (!mounted || !sessionService.isLoggedIn) return;
+
+      await familyController.loadFamilyMembers(flatId);
+
+      if (!mounted || !sessionService.isLoggedIn) return;
+
+      await vehicleController.loadVehicles(flatId);
+
+      if (!mounted || !sessionService.isLoggedIn) return;
+
+      await domesticStaffController.loadStaff(flatId);
     });
   }
 
@@ -127,7 +144,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 30),
 
               _buildDomesticStaffSection(),
-const SizedBox(height: 30),
+              const SizedBox(height: 30),
               _buildLogoutButton(),
               const SizedBox(height: 30),
             ],
@@ -136,7 +153,6 @@ const SizedBox(height: 30),
       }),
     );
   }
-
 
   Widget _buildProfileCard({required String name, required String role}) {
     return Container(
@@ -744,241 +760,210 @@ const SizedBox(height: 30),
   }
 
   Widget _buildDomesticStaffSection() {
-  return Obx(() {
-    final staffMembers = domesticStaffController.staffMembers;
+    return Obx(() {
+      final staffMembers = domesticStaffController.staffMembers;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _buildSectionTitle('My Staff'),
-            TextButton.icon(
-              onPressed: _openAddDomesticStaff,
-              icon: const Icon(Icons.add, size: 18),
-              label: const Text('Add Staff'),
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.primary,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-
-        if (domesticStaffController.isLoading.value)
-          const Center(child: CircularProgressIndicator())
-        else if (staffMembers.isEmpty)
-          _buildEmptySection(
-            icon: Icons.people_outline_rounded,
-            message: 'No domestic staff added yet.',
-          )
-        else
-          ...staffMembers.map(
-            (staff) => _buildDomesticStaffCard(staff),
-          ),
-      ],
-    );
-  });
-}
-
-Widget _buildDomesticStaffCard(DomesticStaffModel staff) {
-  return Container(
-    margin: const EdgeInsets.only(bottom: 12),
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: Colors.grey.shade200),
-    ),
-    child: Row(
-      children: [
-        Container(
-          height: 48,
-          width: 48,
-          decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Icon(
-            Icons.person_outline_rounded,
-            color: AppColors.primary,
-            size: 26,
-          ),
-        ),
-        const SizedBox(width: 12),
-
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                staff.name ?? '',
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                staff.workType ?? '',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey.shade700,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                staff.mobileNumber ?? '',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey.shade600,
-                ),
+              _buildSectionTitle('My Staff'),
+              TextButton.icon(
+                onPressed: _openAddDomesticStaff,
+                icon: const Icon(Icons.add, size: 18),
+                label: const Text('Add Staff'),
+                style: TextButton.styleFrom(foregroundColor: AppColors.primary),
               ),
             ],
           ),
-        ),
+          const SizedBox(height: 14),
 
-        IconButton(
-          onPressed: () => _showDomesticStaffOptions(staff),
-          icon: const Icon(Icons.more_vert),
-        ),
-      ],
-    ),
-  );
-}
-
-Future<void> _openAddDomesticStaff() async {
-  final flatId = flatController.selectedFlatId;
-
-  if (flatId == null || flatId.isEmpty) {
-    AppSnackbar.error(message: 'No assigned flat found.');
-    return;
-  }
-
-  await Get.to(
-    () => AddDomesticStaffScreen(flatId: flatId),
-  );
-}
-
-Future<void> _editDomesticStaff(DomesticStaffModel staff) async {
-  final flatId = flatController.selectedFlatId;
-
-  if (flatId == null || flatId.isEmpty) {
-    AppSnackbar.error(message: 'No assigned flat found.');
-    return;
-  }
-
-  await Get.to(
-    () => AddDomesticStaffScreen(
-      flatId: flatId,
-      staff: staff,
-    ),
-  );
-}
-void _showDomesticStaffOptions(DomesticStaffModel staff) {
-  showModalBottomSheet(
-    context: context,
-    backgroundColor: Colors.white,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(
-        top: Radius.circular(20),
-      ),
-    ),
-    builder: (sheetContext) {
-      return SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.edit_outlined),
-              title: const Text('Edit Staff'),
-              onTap: () {
-                Navigator.pop(sheetContext);
-                _editDomesticStaff(staff);
-              },
-            ),
-            ListTile(
-              leading: const Icon(
-                Icons.delete_outline,
-                color: Colors.red,
-              ),
-              title: const Text(
-                'Delete Staff',
-                style: TextStyle(color: Colors.red),
-              ),
-              onTap: () {
-                Navigator.pop(sheetContext);
-                _confirmDeleteDomesticStaff(staff);
-              },
-            ),
-          ],
-        ),
-      );
-    },
-  );
-}
-
-void _confirmDeleteDomesticStaff(DomesticStaffModel staff) {
-  showDialog(
-    context: context,
-    builder: (dialogContext) {
-      return AlertDialog(
-        title: const Text('Delete Domestic Staff'),
-        content: Text(
-          'Are you sure you want to delete ${staff.name ?? 'this staff member'}?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () async {
-              Navigator.pop(dialogContext);
-
-              if (staff.id != null) {
-                await domesticStaffController.deleteStaff(staff.id!);
-              }
-            },
-            child: const Text(
-              'Delete',
-              style: TextStyle(color: Colors.red),
-            ),
-          ),
+          if (domesticStaffController.isLoading.value)
+            const Center(child: CircularProgressIndicator())
+          else if (staffMembers.isEmpty)
+            _buildEmptySection(
+              icon: Icons.people_outline_rounded,
+              message: 'No domestic staff added yet.',
+            )
+          else
+            ...staffMembers.map((staff) => _buildDomesticStaffCard(staff)),
         ],
       );
-    },
-  );
-}
+    });
+  }
 
-Widget _buildLogoutButton() {
-  return Center(
-    child: ElevatedButton(
-      onPressed: () async {
-        await sessionService.clearSession();
-        Get.offAllNamed('/login');
+  Widget _buildDomesticStaffCard(DomesticStaffModel staff) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Row(
+        children: [
+          Container(
+            height: 48,
+            width: 48,
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(
+              Icons.person_outline_rounded,
+              color: AppColors.primary,
+              size: 26,
+            ),
+          ),
+          const SizedBox(width: 12),
+
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  staff.name ?? '',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  staff.workType ?? '',
+                  style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  staff.mobileNumber ?? '',
+                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                ),
+              ],
+            ),
+          ),
+
+          IconButton(
+            onPressed: () => _showDomesticStaffOptions(staff),
+            icon: const Icon(Icons.more_vert),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openAddDomesticStaff() async {
+    final flatId = flatController.selectedFlatId;
+
+    if (flatId == null || flatId.isEmpty) {
+      AppSnackbar.error(message: 'No assigned flat found.');
+      return;
+    }
+
+    await Get.to(() => AddDomesticStaffScreen(flatId: flatId));
+  }
+
+  Future<void> _editDomesticStaff(DomesticStaffModel staff) async {
+    final flatId = flatController.selectedFlatId;
+
+    if (flatId == null || flatId.isEmpty) {
+      AppSnackbar.error(message: 'No assigned flat found.');
+      return;
+    }
+
+    await Get.to(() => AddDomesticStaffScreen(flatId: flatId, staff: staff));
+  }
+
+  void _showDomesticStaffOptions(DomesticStaffModel staff) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.edit_outlined),
+                title: const Text('Edit Staff'),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _editDomesticStaff(staff);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.delete_outline, color: Colors.red),
+                title: const Text(
+                  'Delete Staff',
+                  style: TextStyle(color: Colors.red),
+                ),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _confirmDeleteDomesticStaff(staff);
+                },
+              ),
+            ],
+          ),
+        );
       },
-      style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.white,
-        padding: const EdgeInsets.symmetric(
-          horizontal: 40,
-          vertical: 12,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(25),
-        ),
-      ),
-      child: const Text(
-        'Logout',
-        style: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    ),
-  );
-}
+    );
+  }
 
+  void _confirmDeleteDomesticStaff(DomesticStaffModel staff) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Delete Domestic Staff'),
+          content: Text(
+            'Are you sure you want to delete ${staff.name ?? 'this staff member'}?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () async {
+                Navigator.pop(dialogContext);
+
+                if (staff.id != null) {
+                  await domesticStaffController.deleteStaff(staff.id!);
+                }
+              },
+              child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildLogoutButton() {
+    return Center(
+      child: ElevatedButton(
+        onPressed: () async {
+          await sessionService.clearSession();
+          Get.offAllNamed('/login');
+        },
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.white,
+          padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(25),
+          ),
+        ),
+        child: const Text(
+          'Logout',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
+      ),
+    );
+  }
 }

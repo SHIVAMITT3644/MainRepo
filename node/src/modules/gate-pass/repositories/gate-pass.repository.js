@@ -22,7 +22,14 @@ const findById = async (id, societyId) => {
     return await GatePass.findOne({
         _id: id,
         societyId
-    }).populate('flatId', 'blockNumber flatNumber ownerId')
+    }).populate({
+            path: 'flatId',
+            select: 'blockNumber flatNumber ownerId',
+            populate: {
+                path: 'ownerId',
+                select: 'name mobileNumber'
+            }
+        })
         .populate('createdBy', 'name email mobileNumber')
         .populate('approvedBy', 'name')
         .populate('checkedInBy', 'name');
@@ -33,7 +40,14 @@ const findByFlats = async (flatIds, societyId) => {
         flatId: { $in: flatIds },
         societyId
     })
-        .populate('flatId', 'blockNumber flatNumber ownerId')
+        .populate({
+            path: 'flatId',
+            select: 'blockNumber flatNumber ownerId',
+            populate: {
+                path: 'ownerId',
+                select: 'name mobileNumber'
+            }
+        })
         .populate('createdBy', 'name')
         .sort({ createdAt: -1 });
 };
@@ -45,14 +59,28 @@ const findPendingApprovals = async (flatIds, societyId) => {
         approvalStatus: 'pending',
         gatePassStatus: 'active'
     })
-        .populate('flatId', 'blockNumber flatNumber')
+        .populate({
+            path: 'flatId',
+            select: 'blockNumber flatNumber ownerId',
+            populate: {
+                path: 'ownerId',
+                select: 'name mobileNumber'
+            }
+        })
         .populate('createdBy', 'name')
         .sort({ createdAt: -1 });
 };
 
 const findAllBySociety = async (societyId) => {
     return await GatePass.find({ societyId })
-        .populate('flatId', 'blockNumber flatNumber')
+        .populate({
+            path: 'flatId',
+            select: 'blockNumber flatNumber ownerId',
+            populate: {
+                path: 'ownerId',
+                select: 'name mobileNumber'
+            }
+        })
         .populate('createdBy', 'name')
         .sort({ createdAt: -1 });
 };
@@ -66,7 +94,14 @@ const updateById = async (id, societyId, updateData) => {
             runValidators: true
         }
     )
-        .populate('flatId', 'blockNumber flatNumber ownerId')
+        .populate({
+            path: 'flatId',
+            select: 'blockNumber flatNumber ownerId',
+            populate: {
+                path: 'ownerId',
+                select: 'name mobileNumber'
+            }
+        })
         .populate('createdBy', 'name')
         .populate('approvedBy', 'name')
         .populate('checkedInBy', 'name');
@@ -84,7 +119,14 @@ const updateIfPending = async (id, societyId, updateData) => {
             new: true,
             runValidators: true
         }
-    ).populate('flatId', 'blockNumber flatNumber ownerId');
+    ).populate({
+            path: 'flatId',
+            select: 'blockNumber flatNumber ownerId',
+            populate: {
+                path: 'ownerId',
+                select: 'name mobileNumber'
+            }
+        });
 };
 
 const updateIfNotCheckedIn = async (id, societyId, updateData) => {
@@ -99,7 +141,14 @@ const updateIfNotCheckedIn = async (id, societyId, updateData) => {
             new: true,
             runValidators: true
         }
-    ).populate('flatId', 'blockNumber flatNumber');
+    ).populate({
+            path: 'flatId',
+            select: 'blockNumber flatNumber ownerId',
+            populate: {
+                path: 'ownerId',
+                select: 'name mobileNumber'
+            }
+        });
 };
 
 const updateIfCheckedIn = async (id, societyId, updateData) => {
@@ -116,7 +165,14 @@ const updateIfCheckedIn = async (id, societyId, updateData) => {
             runValidators: true
         }
     )
-        .populate('flatId', 'blockNumber flatNumber ownerId')
+        .populate({
+            path: 'flatId',
+            select: 'blockNumber flatNumber ownerId',
+            populate: {
+                path: 'ownerId',
+                select: 'name mobileNumber'
+            }
+        })
         .populate('createdBy', 'name')
         .populate('checkedInBy', 'name');
 };

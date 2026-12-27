@@ -38,7 +38,7 @@ const validateFlat = async (flatId, societyId) => {
 const validateOwnerAccess = (flat, user) => {
     if (
         user.role === 'flatOwner' &&
-        flat.ownerId.toString() !== user.userId
+        flat.ownerId?.toString() !== user.userId
     ) {
         throw createError('You can only manage domestic staff of your own flats', 403);
     }
@@ -60,7 +60,16 @@ const getAllDomesticStaff = async (societyId) => {
 };
 
 const getDomesticStaffByFlat = async (flatId, societyId, user) => {
-    const flat = await validateFlat(flatId, societyId);
+    validateObjectId(flatId, 'flat ID');
+
+    const flat = await Flat.findOne({
+        _id: flatId,
+        societyId
+    });
+
+    if (!flat) {
+        throw createError('Flat not found in this society', 404);
+    }
 
     validateOwnerAccess(flat, user);
 

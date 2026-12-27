@@ -75,9 +75,9 @@ class _AddFamilyMemberScreenState extends State<AddFamilyMemberScreen> {
       },
     );
 
-    if (date != null) {
-      setState(() => selectedDate = date);
-    }
+    if (!mounted || date == null) return;
+
+    setState(() => selectedDate = date);
   }
 
   Future<void> _saveMember() async {
@@ -124,7 +124,7 @@ class _AddFamilyMemberScreenState extends State<AddFamilyMemberScreen> {
     }
     debugPrint('ADD FAMILY MEMBER SUCCESS: $success');
     if (success && mounted) {
-        debugPrint('NAVIGATING BACK TO PROFILE');
+      debugPrint('NAVIGATING BACK TO PROFILE');
       Navigator.of(context).pop();
     }
   }

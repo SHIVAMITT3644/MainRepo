@@ -1,3 +1,5 @@
+import '../../../common/services/session_service.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
@@ -6,6 +8,7 @@ import '../model/family_member_model.dart';
 import '../service/family_member_api_service.dart';
 
 class FamilyMemberController extends GetxController {
+  final SessionService _sessionService = Get.find<SessionService>();
   final FamilyMemberApiService _apiService = FamilyMemberApiService();
 
   final RxList<FamilyMemberModel> familyMembers = <FamilyMemberModel>[].obs;
@@ -14,6 +17,8 @@ class FamilyMemberController extends GetxController {
   final RxBool isSaving = false.obs;
 
   Future<void> loadFamilyMembers(String? flatId) async {
+    if (isClosed || !_sessionService.isLoggedIn) return;
+
     if (flatId == null || flatId.isEmpty) {
       familyMembers.clear();
       return;
@@ -24,15 +29,17 @@ class FamilyMemberController extends GetxController {
 
       final result = await _apiService.getFamilyMembers(flatId);
 
-      familyMembers.assignAll(result);
+      if (isClosed || !_sessionService.isLoggedIn) return;
 
+      familyMembers.assignAll(result);
       debugPrint('FAMILY MEMBERS LOADED: ${familyMembers.length}');
     } catch (e) {
-      debugPrint('FAMILY MEMBERS ERROR: $e');
+      if (isClosed || !_sessionService.isLoggedIn) return;
 
+      debugPrint('FAMILY MEMBERS ERROR: $e');
       AppSnackbar.error(message: e.toString());
     } finally {
-      isLoading.value = false;
+      if (!isClosed) isLoading.value = false;
     }
   }
 

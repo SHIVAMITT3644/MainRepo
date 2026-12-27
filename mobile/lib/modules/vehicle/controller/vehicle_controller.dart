@@ -1,3 +1,5 @@
+import '../../../common/services/session_service.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
@@ -6,6 +8,7 @@ import '../model/vehicle_model.dart';
 import '../service/vehicle_api_service.dart';
 
 class VehicleController extends GetxController {
+  final SessionService _sessionService = Get.find<SessionService>();
   final VehicleApiService _apiService = VehicleApiService();
 
   final RxList<VehicleModel> vehicles = <VehicleModel>[].obs;
@@ -14,6 +17,8 @@ class VehicleController extends GetxController {
   final RxBool isSaving = false.obs;
 
   Future<void> loadVehicles(String? flatId) async {
+    if (isClosed || !_sessionService.isLoggedIn) return;
+
     if (flatId == null || flatId.isEmpty) {
       vehicles.clear();
       return;
@@ -24,14 +29,17 @@ class VehicleController extends GetxController {
 
       final result = await _apiService.getVehicles(flatId);
 
-      vehicles.assignAll(result);
+      if (isClosed || !_sessionService.isLoggedIn) return;
 
+      vehicles.assignAll(result);
       debugPrint('VEHICLES LOADED: ${vehicles.length}');
     } catch (e) {
+      if (isClosed || !_sessionService.isLoggedIn) return;
+
       debugPrint('VEHICLES ERROR: $e');
       AppSnackbar.error(message: e.toString());
     } finally {
-      isLoading.value = false;
+      if (!isClosed) isLoading.value = false;
     }
   }
 

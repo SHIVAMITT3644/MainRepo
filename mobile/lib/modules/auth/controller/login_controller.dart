@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -26,9 +25,7 @@ class LoginController extends GetxController {
 
   // Validate Gmail address
   bool _isValidGmail(String email) {
-    final gmailRegex = RegExp(
-      r'^[a-zA-Z0-9._%+-]+@gmail\.com$',
-    );
+    final gmailRegex = RegExp(r'^[a-zA-Z0-9._%+-]+@gmail\.com$');
 
     return gmailRegex.hasMatch(email);
   }
@@ -65,17 +62,13 @@ class LoginController extends GetxController {
     }
 
     if (errors.isNotEmpty) {
-      AppSnackbar.error(
-        title: AppTexts.validation,
-        message: errors.join('\n'),
-      );
+      AppSnackbar.error(title: AppTexts.validation, message: errors.join('\n'));
 
       return false;
     }
 
     return true;
   }
-
 
   Future<void> login() async {
     if (!_validateLogin()) return;
@@ -131,17 +124,16 @@ class LoginController extends GetxController {
         message: response.message ?? AppTexts.loginSuccessful,
       );
     } on ApiException catch (e) {
-      AppSnackbar.error(
-        title: AppTexts.loginFailed,
-        message: e.message,
-      );
+      AppSnackbar.error(title: AppTexts.loginFailed, message: e.message);
     } catch (e) {
       AppSnackbar.error(
         title: AppTexts.error,
         message: AppTexts.somethingWentWrong,
       );
     } finally {
-      isLoading.value = false;
+      if (!isClosed) {
+        isLoading.value = false;
+      }
     }
   }
 

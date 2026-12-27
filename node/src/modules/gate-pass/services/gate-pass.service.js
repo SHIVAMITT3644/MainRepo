@@ -249,7 +249,11 @@ const updateApproval = async ({
         throw createError('Gate pass not found', 404);
     }
 
-    if (pass.flatId?.ownerId?.toString() !== userId) {
+    const destinationOwnerId = pass.flatId?.ownerId?._id
+        ? pass.flatId.ownerId._id.toString()
+        : pass.flatId?.ownerId?.toString();
+
+    if (!destinationOwnerId || destinationOwnerId !== String(userId)) {
         throw createError(
             'Only the destination Flat Owner can approve or reject this pass',
             403

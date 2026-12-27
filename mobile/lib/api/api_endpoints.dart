@@ -2,7 +2,7 @@ class ApiEndpoints {
   ApiEndpoints._();
 
   // Base URL
-  static const String baseUrl = 'http://10.211.166.186:3000/api/v1';
+  static const String baseUrl = 'http://10.211.213.186:3000/api/v1';
 
   // Authentication
   static const String login = '/auth/login';

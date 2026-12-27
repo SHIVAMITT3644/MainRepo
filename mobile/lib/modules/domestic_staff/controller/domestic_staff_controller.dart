@@ -2,11 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
 import '../../../common/utils/app_snackbar.dart';
+import '../../../common/services/session_service.dart';
 import '../model/domestic_staff_model.dart';
 import '../service/domestic_staff_api_service.dart';
 
 class DomesticStaffController extends GetxController {
   final DomesticStaffApiService _apiService = DomesticStaffApiService();
+  final SessionService _sessionService = Get.find<SessionService>();
 
   final RxList<DomesticStaffModel> staffMembers = <DomesticStaffModel>[].obs;
 
@@ -14,6 +16,8 @@ class DomesticStaffController extends GetxController {
   final RxBool isSaving = false.obs;
 
   Future<void> loadStaff(String? flatId) async {
+    if (!_sessionService.isLoggedIn || isClosed) return;
+
     if (flatId == null || flatId.isEmpty) {
       staffMembers.clear();
       return;
@@ -23,12 +27,19 @@ class DomesticStaffController extends GetxController {
       isLoading.value = true;
 
       final staff = await _apiService.getStaff(flatId);
+
+      if (isClosed || !_sessionService.isLoggedIn) return;
+
       staffMembers.assignAll(staff);
     } catch (error) {
+      if (isClosed || !_sessionService.isLoggedIn) return;
+
       debugPrint('Load domestic staff error: $error');
       AppSnackbar.error(message: 'Unable to load domestic staff.');
     } finally {
-      isLoading.value = false;
+      if (!isClosed) {
+        isLoading.value = false;
+      }
     }
   }
 
