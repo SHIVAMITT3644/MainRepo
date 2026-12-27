@@ -177,6 +177,13 @@ const updateIfCheckedIn = async (id, societyId, updateData) => {
         .populate('checkedInBy', 'name');
 };
 
+const deleteById = async (id, societyId) => {
+    return await GatePass.findOneAndDelete({
+        _id: id,
+        societyId
+    });
+};
+
 module.exports = {
     create,
     findByPasscode,
@@ -184,6 +191,7 @@ module.exports = {
     findByFlats,
     findPendingApprovals,
     findAllBySociety,
+    deleteById,
     updateById,
     updateIfPending,
     updateIfNotCheckedIn,

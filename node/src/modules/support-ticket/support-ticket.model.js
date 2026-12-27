@@ -18,6 +18,11 @@ const supportTicketSchema = new mongoose.Schema(
             ref: 'User',
             required: true
         },
+        flatId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'Flat',
+            required: true
+        },
         title: {
             type: String,
             required: true,
@@ -46,6 +51,7 @@ const supportTicketSchema = new mongoose.Schema(
 
 supportTicketSchema.index({ societyId: 1, createdAt: -1 });
 supportTicketSchema.index({ userId: 1, createdAt: -1 });
+supportTicketSchema.index({ flatId: 1, createdAt: -1 });
 
 const SupportTicket = mongoose.model(
     'SupportTicket',

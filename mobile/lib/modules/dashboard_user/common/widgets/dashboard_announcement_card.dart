@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../../../common/colors/app_colors.dart';
@@ -15,8 +14,27 @@ class DashboardAnnouncementCard extends StatelessWidget {
     this.compact = false,
   });
 
+  Color _priorityColor(String priority) {
+    switch (priority.toLowerCase()) {
+      case 'high':
+        return Colors.red;
+      case 'medium':
+        return Colors.orange.shade700;
+      case 'low':
+        return Colors.green;
+      default:
+        return Colors.grey;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final priority = announcement.priority?.trim();
+    final hasPriority = priority != null && priority.isNotEmpty;
+    final priorityLabel = hasPriority
+        ? '${priority[0].toUpperCase()}${priority.substring(1).toLowerCase()}'
+        : '';
+
     return AppContainerCard(
       padding: const EdgeInsets.all(15),
       child: Column(
@@ -44,6 +62,27 @@ class DashboardAnnouncementCard extends StatelessWidget {
                   ),
                 ),
               ),
+              if (hasPriority) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _priorityColor(priority).withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    priorityLabel,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: _priorityColor(priority),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
           const SizedBox(height: 12),

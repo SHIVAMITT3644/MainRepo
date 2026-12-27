@@ -3,6 +3,11 @@ const mongoose = require('mongoose');
 const flatRepository = require('../repositories/flat.repository');
 const User = require('../../user/user.model');
 const Society = require('../../society/society.model');
+const FamilyMember = require('../../family-member/family-member.model');
+const Vehicle = require('../../vehicle/vehicle.model');
+const DomesticStaff = require('../../domestic-staff/domestic-staff.model');
+const StaffAttendance = require('../../staff-attendance/staff-attendance.model');
+const Flat = require('../flat.model');
 
 const createError = (message, statusCode) => {
     const error = new Error(message);
@@ -126,16 +131,69 @@ const makeFlatVacant = async (id, societyId) => {
     validateObjectId(id, 'flat ID');
     await validateSociety(societyId);
 
-    const flat = await flatRepository.updateById(id, societyId, {
-        ownerId: null,
-        status: 'vacant'
-    });
+    const session = await mongoose.startSession();
 
-    if (!flat) {
-        throw createError('Flat not found', 404);
+    try {
+        await session.withTransaction(async () => {
+            const flat = await Flat.findOne({
+                _id: id,
+                societyId
+            }).session(session);
+
+            if (!flat) {
+                throw createError('Flat not found', 404);
+            }
+
+            // Delete all flat-specific attendance records first.
+            await StaffAttendance.deleteMany(
+                { societyId, flatId: id },
+                { session }
+            );
+
+            // Delete family members belonging to this flat.
+            await FamilyMember.deleteMany(
+                { societyId, flatId: id },
+                { session }
+            );
+
+            // Delete vehicles belonging to this flat.
+            await Vehicle.deleteMany(
+                { societyId, flatId: id },
+                { session }
+            );
+
+            // Delete domestic staff belonging to this flat.
+            await DomesticStaff.deleteMany(
+                { societyId, flatId: id },
+                { session }
+            );
+
+            // Preserve gate-pass records for security and audit history.
+            // Only remove the flat owner assignment.
+            const updatedFlat = await Flat.findOneAndUpdate(
+                { _id: id, societyId },
+                {
+                    $set: {
+                        ownerId: null,
+                        status: 'vacant'
+                    }
+                },
+                {
+                    new: true,
+                    runValidators: true,
+                    session
+                }
+            );
+
+            if (!updatedFlat) {
+                throw createError('Flat not found', 404);
+            }
+        });
+
+        return await flatRepository.findById(id, societyId);
+    } finally {
+        await session.endSession();
     }
-
-    return flat;
 };
 
 // Update flat details

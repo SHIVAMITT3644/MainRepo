@@ -153,37 +153,53 @@ class _GuardGatePassScreenState extends State<GuardGatePassScreen>
             final items = isCheckInTab
                 ? controller.checkInPasses
                 : controller.allGatePasses;
+            final hasSearch =
+                !isCheckInTab && controller.searchQuery.value.isNotEmpty;
 
-            if (items.isEmpty) {
-              final hasSearch =
-                  !isCheckInTab && controller.searchQuery.value.isNotEmpty;
-
-              return _emptyState(
-                hasSearch
-                    ? 'No Gate Pass Found'
-                    : isCheckInTab
-                    ? 'No Visitors Checked In'
-                    : 'No Gate Passes Available',
-                hasSearch
-                    ? 'Check the six-digit passcode and try again.'
-                    : isCheckInTab
-                    ? 'Visitors who check in will appear here.'
-                    : 'Active and pending Gate Passes will appear here.',
-                hasSearch
-                    ? Icons.search_off_rounded
-                    : Icons.confirmation_number_outlined,
-              );
-            }
+            final emptyState = _emptyState(
+              hasSearch
+                  ? 'No Gate Pass Found'
+                  : isCheckInTab
+                  ? 'No Visitors Checked In'
+                  : 'No Gate Passes Available',
+              hasSearch
+                  ? 'Check the six-digit passcode and try again.'
+                  : isCheckInTab
+                  ? 'Visitors who check in will appear here.'
+                  : 'Active and pending Gate Passes will appear here.',
+              hasSearch
+                  ? Icons.search_off_rounded
+                  : Icons.confirmation_number_outlined,
+            );
 
             return RefreshIndicator(
               color: AppColors.primary,
               onRefresh: controller.loadGatePasses,
-              child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                itemCount: items.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (_, index) =>
-                    _buildPassCard(items[index], isCheckInTab: isCheckInTab),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  if (items.isEmpty) {
+                    return ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: [
+                        SizedBox(
+                          height: constraints.maxHeight,
+                          child: emptyState,
+                        ),
+                      ],
+                    );
+                  }
+
+                  return ListView.separated(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                    itemCount: items.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (_, index) => _buildPassCard(
+                      items[index],
+                      isCheckInTab: isCheckInTab,
+                    ),
+                  );
+                },
               ),
             );
           }),

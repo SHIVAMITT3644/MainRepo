@@ -23,6 +23,10 @@ class SupportTicket {
   String? ticketId;
   String? societyId;
   String? userId;
+  String? flatId;
+  String? blockNumber;
+  String? flatNumber;
+  String? bhkType;
   String? title;
   String? description;
   String? status;
@@ -34,6 +38,10 @@ class SupportTicket {
     this.ticketId,
     this.societyId,
     this.userId,
+    this.flatId,
+    this.blockNumber,
+    this.flatNumber,
+    this.bhkType,
     this.title,
     this.description,
     this.status,
@@ -42,6 +50,10 @@ class SupportTicket {
   });
 
   factory SupportTicket.fromJson(Map<String, dynamic> json) {
+    final flatData = json['flatId'] is Map
+        ? Map<String, dynamic>.from(json['flatId'])
+        : <String, dynamic>{};
+
     return SupportTicket(
       id: json['_id']?.toString(),
       ticketId: json['ticketId']?.toString(),
@@ -49,6 +61,12 @@ class SupportTicket {
       userId: json['userId'] is Map
           ? json['userId']['_id']?.toString()
           : json['userId']?.toString(),
+      flatId: json['flatId'] is Map
+          ? json['flatId']['_id']?.toString()
+          : json['flatId']?.toString(),
+      blockNumber: flatData['blockNumber']?.toString(),
+      flatNumber: flatData['flatNumber']?.toString(),
+      bhkType: flatData['bhkType']?.toString(),
       title: json['title']?.toString(),
       description: json['description']?.toString(),
       status: json['status']?.toString(),
@@ -56,4 +74,7 @@ class SupportTicket {
       updatedAt: DateTime.tryParse(json['updatedAt']?.toString() ?? ''),
     );
   }
+
+  String get flatDisplayName =>
+      'Block ${blockNumber ?? '-'} - Flat ${flatNumber ?? '-'}';
 }

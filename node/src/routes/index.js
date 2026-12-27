@@ -564,12 +564,20 @@ router.get(
     gatePassController.searchGatePass
 );
 
-// Get all society gate passes - Guard only
+// Get all society gate passes - Admin and Guard
 router.get(
     '/gate-passes',
     authenticate,
-    authorize('guard'),
+    authorize('admin', 'guard'),
     gatePassController.getAllGatePasses
+);
+
+// Permanently delete a gate pass - Admin only
+router.delete(
+    '/gate-passes/:id',
+    authenticate,
+    authorize('admin'),
+    gatePassController.deleteGatePass
 );
 
 // Approve or reject - Destination Flat Owner only

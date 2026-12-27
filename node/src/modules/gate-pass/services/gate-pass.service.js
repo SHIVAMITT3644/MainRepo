@@ -426,11 +426,27 @@ const checkInGatePass = async ({
     return updatedPass;
 };
 
+const deleteGatePass = async ({ id, societyId }) => {
+    validateObjectId(id, 'gate pass ID');
+
+    const deletedPass = await gatePassRepository.deleteById(
+        id,
+        societyId
+    );
+
+    if (!deletedPass) {
+        throw createError('Gate pass not found', 404);
+    }
+
+    return deletedPass;
+};
+
 module.exports = {
     createGatePass,
     getMyPasses,
     getPendingApprovals,
     getAllGatePasses,
+    deleteGatePass,
     searchGatePass,
     updateApproval,
     checkInGatePass,

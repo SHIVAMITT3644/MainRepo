@@ -18,12 +18,13 @@ class SupportTicketService {
   }
 
   Future<SupportTicket?> createTicket({
+    required String flatId,
     required String title,
     required String description,
   }) async {
     final response = await _apiClient.apiPost(
       ApiEndpoints.supportTickets,
-      body: {'title': title, 'description': description},
+      body: {'flatId': flatId, 'title': title, 'description': description},
     );
 
     final responseData = Map<String, dynamic>.from(response);

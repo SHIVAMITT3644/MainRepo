@@ -13,10 +13,9 @@ class ServiceProvidersApiService {
     required String serviceId,
   }) async {
     final response = await _apiClient.apiGet(
-      ApiEndpoints.serviceProviders,
+      '${ApiEndpoints.serviceProviders}/by-service/$serviceId',
       query: {
         'societyId': societyId,
-        'serviceId': serviceId,
       },
     );
 

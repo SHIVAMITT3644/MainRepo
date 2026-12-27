@@ -1,6 +1,11 @@
 const Joi = require('joi');
 
 const createSupportTicketSchema = Joi.object({
+    flatId: Joi.string()
+        .hex()
+        .length(24)
+        .required(),
+
     title: Joi.string()
         .trim()
         .min(3)

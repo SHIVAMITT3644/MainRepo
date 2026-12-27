@@ -8,7 +8,9 @@ const findByUser = async (userId, societyId) => {
     return await SupportTicket.find({
         userId,
         societyId
-    }).sort({ createdAt: -1 });
+    })
+        .populate('flatId', 'blockNumber flatNumber bhkType')
+        .sort({ createdAt: -1 });
 };
 
 const findAllBySociety = async (societyId) => {
@@ -16,6 +18,7 @@ const findAllBySociety = async (societyId) => {
         societyId
     })
         .populate('userId', 'name email mobileNumber')
+        .populate('flatId', 'blockNumber flatNumber bhkType')
         .sort({ createdAt: -1 });
 };
 
@@ -23,7 +26,9 @@ const findById = async (id, societyId) => {
     return await SupportTicket.findOne({
         _id: id,
         societyId
-    }).populate('userId', 'name email mobileNumber');
+    })
+        .populate('userId', 'name email mobileNumber')
+        .populate('flatId', 'blockNumber flatNumber bhkType');
 };
 
 const updateStatus = async (id, societyId, status) => {
@@ -40,7 +45,9 @@ const updateStatus = async (id, societyId, status) => {
             new: true,
             runValidators: true
         }
-    ).populate('userId', 'name email mobileNumber');
+    )
+        .populate('userId', 'name email mobileNumber')
+        .populate('flatId', 'blockNumber flatNumber bhkType');
 };
 
 module.exports = {

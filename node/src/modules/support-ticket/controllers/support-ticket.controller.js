@@ -5,6 +5,7 @@ const createSupportTicket = async (req, res, next) => {
         const ticket = await supportTicketService.createSupportTicket({
             userId: req.user.userId,
             societyId: req.user.societyId,
+            flatId: req.body.flatId,
             title: req.body.title,
             description: req.body.description
         });

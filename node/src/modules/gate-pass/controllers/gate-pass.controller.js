@@ -148,11 +148,28 @@ const checkInGatePass = async (req, res, next) => {
     }
 };
 
+const deleteGatePass = async (req, res, next) => {
+    try {
+        await gatePassService.deleteGatePass({
+            id: req.params.id,
+            societyId: req.user.societyId
+        });
+
+        res.status(200).json({
+            success: true,
+            message: 'Gate pass deleted permanently'
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     createGatePass,
     getMyPasses,
     getPendingApprovals,
     getAllGatePasses,
+    deleteGatePass,
     searchGatePass,
     updateApproval,
     checkInGatePass,

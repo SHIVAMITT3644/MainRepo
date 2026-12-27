@@ -45,7 +45,7 @@ class _CreateSupportTicketScreenState extends State<CreateSupportTicketScreen> {
     if (success && mounted) {
       AppSnackbar.success(message: 'Support ticket submitted successfully.');
       // Get.back(result: true);
-      Navigator.of(context).pop();
+      Navigator.of(context).pop(true);
 
     }
   }
