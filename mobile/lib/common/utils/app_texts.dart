@@ -2,7 +2,7 @@ class AppTexts {
   AppTexts._();
 
   // App
-  static const String appName = 'MY APT';
+  static const String appName = 'Mera Ghar';
 
   // Login Screen
   static const String userId = 'User Id';
