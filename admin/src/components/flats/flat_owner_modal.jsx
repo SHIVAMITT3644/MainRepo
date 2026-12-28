@@ -17,10 +17,29 @@ function FlatOwnerModal({ flat, onClose, onAssigned }) {
       setError('');
 
       try {
-        const data = await flatApiService.getFlatOwners();
+        const [ownerData, flatData] = await Promise.all([
+          flatApiService.getFlatOwners(),
+          flatApiService.getFlats(),
+        ]);
+
+        const assignedOwnerIds = new Set(
+          (Array.isArray(flatData) ? flatData : [])
+            .map((item) => {
+              const owner = item.ownerId;
+              return typeof owner === 'object'
+                ? owner?._id
+                : owner;
+            })
+            .filter(Boolean)
+            .map(String),
+        );
+
+        const availableOwners = (
+          Array.isArray(ownerData) ? ownerData : []
+        ).filter((owner) => !assignedOwnerIds.has(String(owner._id)));
 
         if (active) {
-          setOwners(Array.isArray(data) ? data : []);
+          setOwners(availableOwners);
         }
       } catch (err) {
         if (active) {

@@ -123,8 +123,18 @@ function SocietyPage() {
       registrationNumber: form.registrationNumber.trim(),
     };
 
-    if (payload.name.length < 2 || payload.name.length > 100) {
-      setError('Society name must contain 2 to 100 characters.');
+    const namePattern = /^[\p{L}][\p{L}\p{N}\s.'’&()-]*$/u;
+    const cityPattern = /^[\p{L}][\p{L}\p{N}\s.'’&()-]*$/u;
+
+    if (
+      payload.name.length < 3 ||
+      payload.name.length > 100 ||
+      !namePattern.test(payload.name) ||
+      (payload.name.match(/\p{L}/gu) || []).length < 2
+    ) {
+      setError(
+        'Society name must be 3 to 100 characters, start with a letter, and contain at least 2 letters.'
+      );
       return;
     }
 
@@ -133,8 +143,15 @@ function SocietyPage() {
       return;
     }
 
-    if (payload.city.length < 2 || payload.city.length > 100) {
-      setError('City must contain 2 to 100 characters.');
+    if (
+      payload.city.length < 2 ||
+      payload.city.length > 100 ||
+      !cityPattern.test(payload.city) ||
+      (payload.city.match(/\p{L}/gu) || []).length < 2
+    ) {
+      setError(
+        'City must be 2 to 100 characters, start with a letter, and contain at least 2 letters.'
+      );
       return;
     }
 

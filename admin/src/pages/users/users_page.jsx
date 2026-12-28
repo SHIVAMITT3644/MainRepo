@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import userApiService from '../../services/api/user_api_service';
+import flatApiService from '../../services/api/flat_api_service';
 
 const TABS = {
   owners: 'flatOwner',
@@ -42,8 +43,12 @@ function UsersPage() {
   const navigate = useNavigate();
 
   const [users, setUsers] = useState([]);
+  const [flats, setFlats] = useState([]);
   const [activeTab, setActiveTab] = useState('owners');
   const [search, setSearch] = useState('');
+  const [filterStatus, setFilterStatus] = useState('all');
+  const [filterBlock, setFilterBlock] = useState('all');
+  const [filterFlat, setFilterFlat] = useState('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -56,8 +61,13 @@ function UsersPage() {
     setError('');
 
     try {
-      const data = await userApiService.getUsers();
-      setUsers(Array.isArray(data) ? data : []);
+      const [userData, flatData] = await Promise.all([
+        userApiService.getUsers(),
+        flatApiService.getFlats(),
+      ]);
+
+      setUsers(Array.isArray(userData) ? userData : []);
+      setFlats(Array.isArray(flatData) ? flatData : []);
     } catch (err) {
       setError(err.message || 'Unable to load users.');
     } finally {
@@ -72,12 +82,63 @@ function UsersPage() {
   const owners = users.filter((user) => user.role === 'flatOwner');
   const guards = users.filter((user) => user.role === 'guard');
 
+  const getAssignedFlats = (userId) => {
+    return flats.filter((flat) => {
+      const owner = flat.ownerId;
+      const ownerId = typeof owner === 'object' ? owner?._id : owner;
+      return ownerId && String(ownerId) === String(userId);
+    });
+  };
+
+  const isUserActive = (user) => {
+    if (user.role === 'flatOwner') {
+      return getAssignedFlats(user._id).length > 0;
+    }
+    return user.isActive === true;
+  };
+
+  const blockOptions = [...new Set(
+    flats.map((flat) => flat.blockNumber).filter(Boolean)
+  )].sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }));
+
+  const flatOptions = [...new Set(
+    flats
+      .filter((flat) => filterBlock === 'all' || String(flat.blockNumber) === filterBlock)
+      .map((flat) => flat.flatNumber)
+      .filter(Boolean)
+  )].sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }));
+
   const filteredUsers = useMemo(() => {
     const role = TABS[activeTab];
     const query = search.trim().toLowerCase();
 
     return users.filter((user) => {
       if (user.role !== role) return false;
+
+      const assignedFlats = user.role === 'flatOwner'
+        ? getAssignedFlats(user._id)
+        : [];
+
+      const active = user.role === 'flatOwner'
+        ? assignedFlats.length > 0
+        : user.isActive === true;
+
+      if (filterStatus !== 'all' &&
+          (active ? 'active' : 'inactive') !== filterStatus) {
+        return false;
+      }
+
+      if (activeTab === 'owners') {
+        if (filterBlock !== 'all' &&
+            !assignedFlats.some((flat) => String(flat.blockNumber) === filterBlock)) {
+          return false;
+        }
+
+        if (filterFlat !== 'all' &&
+            !assignedFlats.some((flat) => String(flat.flatNumber) === filterFlat)) {
+          return false;
+        }
+      }
 
       if (!query) return true;
 
@@ -88,20 +149,36 @@ function UsersPage() {
         user.employeeId,
       ].some((value) => String(value || '').toLowerCase().includes(query));
     });
-  }, [users, activeTab, search]);
+  }, [users, flats, activeTab, search, filterStatus, filterBlock, filterFlat]);
 
   const handleDelete = async (user) => {
-    const confirmed = window.confirm(
-      `Permanently delete ${user.name}'s account? This action cannot be undone.`
-    );
-
-    if (!confirmed) return;
-
-    setActionLoading(user._id);
     setError('');
     setSuccess('');
 
+    setActionLoading(user._id);
+
     try {
+      if (user.role === 'flatOwner') {
+        const assignedFlats = getAssignedFlats(user._id);
+
+        if (assignedFlats.length > 0) {
+          const details = assignedFlats
+            .map((flat) => `Flat ${flat.flatNumber}, Block ${flat.blockNumber}`)
+            .join('; ');
+
+          window.alert(
+            `This Flat Owner cannot be deleted. Please make the assigned flat(s) vacant first: ${details}.`
+          );
+          return;
+        }
+      }
+
+      const confirmed = window.confirm(
+        `Permanently delete ${user.name}'s account? This action cannot be undone.`
+      );
+
+      if (!confirmed) return;
+
       await userApiService.deleteUser(user._id);
       setSuccess(`${user.name} has been deleted successfully.`);
       await loadUsers();
@@ -250,7 +327,8 @@ function UsersPage() {
           </div>
 
           <div className="border-b border-slate-100 p-5">
-            <div className="relative max-w-md">
+            <div className="flex flex-wrap gap-3">
+              <div className="relative min-w-[240px] max-w-md flex-1">
               <Search
                 size={18}
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
@@ -262,6 +340,46 @@ function UsersPage() {
                 placeholder="Search name, email, mobile or employee ID..."
                 className="w-full rounded-xl border border-slate-200 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-pink-400 focus:ring-2 focus:ring-pink-100"
               />
+              </div>
+
+              <select
+                value={filterStatus}
+                onChange={(event) => setFilterStatus(event.target.value)}
+                className="rounded-xl border border-slate-200 px-3 py-3 text-sm text-slate-600 outline-none focus:border-pink-400"
+              >
+                <option value="all">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+
+              {activeTab === 'owners' && (
+                <>
+                  <select
+                    value={filterBlock}
+                    onChange={(event) => {
+                      setFilterBlock(event.target.value);
+                      setFilterFlat('all');
+                    }}
+                    className="rounded-xl border border-slate-200 px-3 py-3 text-sm text-slate-600 outline-none focus:border-pink-400"
+                  >
+                    <option value="all">All Blocks</option>
+                    {blockOptions.map((block) => (
+                      <option key={block} value={String(block)}>Block {block}</option>
+                    ))}
+                  </select>
+
+                  <select
+                    value={filterFlat}
+                    onChange={(event) => setFilterFlat(event.target.value)}
+                    className="rounded-xl border border-slate-200 px-3 py-3 text-sm text-slate-600 outline-none focus:border-pink-400"
+                  >
+                    <option value="all">All Flats</option>
+                    {flatOptions.map((flat) => (
+                      <option key={flat} value={String(flat)}>Flat {flat}</option>
+                    ))}
+                  </select>
+                </>
+              )}
             </div>
           </div>
 
@@ -343,11 +461,11 @@ function UsersPage() {
 
                       <td className="px-6 py-4">
                         <span className={`rounded-full px-3 py-1 text-xs font-bold ${
-                          user.isActive
+                          isUserActive(user)
                             ? 'bg-emerald-50 text-emerald-700'
                             : 'bg-red-50 text-red-600'
                         }`}>
-                          {user.isActive ? 'Active' : 'Inactive'}
+                          {isUserActive(user) ? 'Active' : 'Inactive'}
                         </span>
                       </td>
 
@@ -365,7 +483,7 @@ function UsersPage() {
                           <button
                             type="button"
                             onClick={() => handleDelete(user)}
-                            disabled={actionLoading === user._id}
+                            disabled={actionLoading === user._id || actionLoading === `${user._id}:status`}
                             className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
                             title="Permanently delete user"
                           >
@@ -427,7 +545,13 @@ function UserFormModal({ user, role, onClose, onSuccess }) {
 
   const handleChange = (event) => {
     const { name, value } = event.target;
-    setForm((previous) => ({ ...previous, [name]: value }));
+
+    const updatedValue =
+      name === 'mobileNumber'
+        ? value.replace(/\D/g, '').slice(0, 10)
+        : value;
+
+    setForm((previous) => ({ ...previous, [name]: updatedValue }));
     setError('');
   };
 
@@ -435,10 +559,37 @@ function UserFormModal({ user, role, onClose, onSuccess }) {
     event.preventDefault();
     setError('');
 
+    const trimmedName = form.name.trim();
+    const namePattern = /^[\p{L}][\p{L}\p{N}\s.'’&()-]*$/u;
+
+    if (
+      trimmedName.length < 3 ||
+      trimmedName.length > 100 ||
+      !namePattern.test(trimmedName) ||
+      (trimmedName.match(/\p{L}/gu) || []).length < 2
+    ) {
+      setError(
+        'Full name must be 3 to 100 characters, start with a letter, and contain at least 2 letters.'
+      );
+      return;
+    }
+
+    const mobileNumber = form.mobileNumber.trim();
+
+    if (!/^[0-9]{10}$/.test(mobileNumber)) {
+      setError('Mobile number must be exactly 10 digits.');
+      return;
+    }
+
+    if (!/^[6-9]/.test(mobileNumber)) {
+      setError('Mobile number must start with 6, 7, 8, or 9.');
+      return;
+    }
+
     const payload = {
-      name: form.name.trim(),
+      name: trimmedName,
       email: form.email.trim().toLowerCase(),
-      mobileNumber: form.mobileNumber.trim(),
+      mobileNumber,
     };
 
     if (!isEditing) {
@@ -501,7 +652,7 @@ function UserFormModal({ user, role, onClose, onSuccess }) {
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="space-y-2 text-sm font-semibold text-slate-600">
               Full Name *
-              <input name="name" value={form.name} onChange={handleChange} required minLength={2} maxLength={100} className={inputClass} placeholder="Enter full name" />
+              <input name="name" value={form.name} onChange={handleChange} maxLength={100} className={inputClass} placeholder="Enter full name" />
             </label>
 
             <label className="space-y-2 text-sm font-semibold text-slate-600">
@@ -511,7 +662,7 @@ function UserFormModal({ user, role, onClose, onSuccess }) {
 
             <label className="space-y-2 text-sm font-semibold text-slate-600">
               Mobile Number *
-              <input type="tel" name="mobileNumber" value={form.mobileNumber} onChange={handleChange} required pattern="[0-9]{10,15}" maxLength={15} className={inputClass} placeholder="10–15 digits" />
+              <input type="tel" name="mobileNumber" value={form.mobileNumber} onChange={handleChange} maxLength={10} className={inputClass} placeholder="10-digit mobile number" />
             </label>
 
             {!isEditing && (
