@@ -16,6 +16,7 @@ class GuardDeliveryController extends GetxController {
   final RxString searchQuery = ''.obs;
 
   final RxBool isLoading = false.obs;
+  final RxBool hasLoadedOnce = false.obs;
   final RxString updatingDeliveryId = ''.obs;
 
   List<DeliveryModel> get upcomingDeliveries {
@@ -62,6 +63,8 @@ class GuardDeliveryController extends GetxController {
   }
 
   Future<void> loadDeliveries() async {
+    if (isLoading.value) return;
+
     isLoading.value = true;
 
     try {
@@ -75,6 +78,7 @@ class GuardDeliveryController extends GetxController {
       );
     } finally {
       isLoading.value = false;
+      hasLoadedOnce.value = true;
     }
   }
 

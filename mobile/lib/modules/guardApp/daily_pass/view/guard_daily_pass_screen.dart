@@ -84,7 +84,7 @@ class _GuardDailyPassScreenState extends State<GuardDailyPassScreen>
         ),
         Expanded(
           child: Obx(() {
-            if (controller.isLoading.value) {
+            if (controller.isLoading.value && !controller.hasLoadedOnce.value) {
               return const Center(
                 child: CircularProgressIndicator(color: AppColors.primary),
               );
@@ -104,30 +104,45 @@ class _GuardDailyPassScreenState extends State<GuardDailyPassScreen>
     return Obx(() {
       final records = controller.checkedInStaff.toList();
 
-      if (records.isEmpty) {
-        return _emptyState(
-          icon: Icons.how_to_reg_rounded,
-          title: 'No Check-ins Yet',
-          message: 'Staff attendance marked today will appear here.',
-        );
-      }
-
       return RefreshIndicator(
         color: AppColors.primary,
         onRefresh: controller.loadData,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-          children: [
-            _sectionHeading('Today\'s Attendance', '${records.length} records'),
-            const SizedBox(height: 15),
-            ...records.map(
-              (attendance) => GuardCheckedInCard(
-                attendance: attendance,
-                controller: controller,
+        child: records.isEmpty
+            ? LayoutBuilder(
+                builder: (context, constraints) => ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: [
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
+                      child: _emptyState(
+                        icon: Icons.how_to_reg_rounded,
+                        title: 'No Check-ins Yet',
+                        message:
+                            'Staff attendance marked today will appear here.',
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            : ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                children: [
+                  _sectionHeading(
+                    'Today\'s Attendance',
+                    '${records.length} records',
+                  ),
+                  const SizedBox(height: 15),
+                  ...records.map(
+                    (attendance) => GuardCheckedInCard(
+                      attendance: attendance,
+                      controller: controller,
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
-        ),
       );
     });
   }
@@ -177,27 +192,43 @@ class _GuardDailyPassScreenState extends State<GuardDailyPassScreen>
             ),
           ),
           Expanded(
-            child: flats.isEmpty
-                ? _emptyState(
-                    icon: Icons.apartment_rounded,
-                    title: 'No Flats Found',
-                    message: controller.searchQuery.value.isEmpty
-                        ? 'No flats with domestic staff are available.'
-                        : 'Try another flat number or block.',
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                    itemCount: flats.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      final flat = flats[index];
-                      final staffCount = controller
-                          .staffForFlat(flat.id)
-                          .length;
-
-                      return _buildFlatCard(flat, staffCount);
-                    },
-                  ),
+            child: RefreshIndicator(
+              color: AppColors.primary,
+              onRefresh: controller.loadData,
+              child: flats.isEmpty
+                  ? LayoutBuilder(
+                      builder: (context, constraints) => ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        children: [
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: constraints.maxHeight,
+                            ),
+                            child: _emptyState(
+                              icon: Icons.apartment_rounded,
+                              title: 'No Flats Found',
+                              message: controller.searchQuery.value.isEmpty
+                                  ? 'No flats with domestic staff are available.'
+                                  : 'Try another flat number or block.',
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : ListView.separated(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                      itemCount: flats.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
+                      itemBuilder: (context, index) {
+                        final flat = flats[index];
+                        final staffCount = controller
+                            .staffForFlat(flat.id)
+                            .length;
+                        return _buildFlatCard(flat, staffCount);
+                      },
+                    ),
+            ),
           ),
         ],
       );

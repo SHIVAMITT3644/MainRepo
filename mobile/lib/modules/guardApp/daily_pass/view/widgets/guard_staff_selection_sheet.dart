@@ -178,8 +178,10 @@ class _StaffAttendanceTile extends StatelessWidget {
               );
             }
 
+            final isLoading = controller.isStaffLoading(staff.id);
+
             return ElevatedButton(
-              onPressed: controller.isMarkingAttendance.value
+              onPressed: isLoading
                   ? null
                   : () => controller.checkIn(flat: flat, staff: staff),
               style: ElevatedButton.styleFrom(
@@ -195,10 +197,19 @@ class _StaffAttendanceTile extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              child: const Text(
-                'Check In',
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-              ),
+              child: isLoading
+                  ? const SizedBox(
+                      height: 16,
+                      width: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.white,
+                      ),
+                    )
+                  : const Text(
+                      'Check In',
+                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                    ),
             );
           }),
         ],

@@ -84,7 +84,9 @@ class _GuardDeliveryScreenState extends State<GuardDeliveryScreen>
         ),
         Expanded(
           child: Obx(() {
-            if (controller.isLoading.value && controller.deliveries.isEmpty) {
+            if (controller.isLoading.value &&
+                controller.deliveries.isEmpty &&
+                !controller.hasLoadedOnce.value) {
               return const Center(
                 child: CircularProgressIndicator(color: AppColors.primary),
               );
@@ -158,46 +160,62 @@ class _GuardDeliveryScreenState extends State<GuardDeliveryScreen>
                 ? controller.upcomingDeliveries
                 : controller.atGateDeliveries;
 
-            if (controller.isLoading.value && controller.deliveries.isEmpty) {
+            if (controller.isLoading.value &&
+                controller.deliveries.isEmpty &&
+                !controller.hasLoadedOnce.value) {
               return const Center(
                 child: CircularProgressIndicator(color: AppColors.primary),
-              );
-            }
-
-            if (items.isEmpty) {
-              final hasSearch = controller.searchQuery.value.isNotEmpty;
-
-              return _emptyState(
-                icon: hasSearch
-                    ? Icons.search_off_rounded
-                    : Icons.local_shipping_outlined,
-                title: hasSearch
-                    ? 'No Deliveries Found'
-                    : isUpcoming
-                    ? 'No Upcoming Deliveries'
-                    : 'No Deliveries At Gate',
-                message: hasSearch
-                    ? 'Try searching with another Delivery ID.'
-                    : isUpcoming
-                    ? 'New upcoming deliveries will appear here.'
-                    : 'Deliveries marked At Gate will appear here.',
               );
             }
 
             return RefreshIndicator(
               color: AppColors.primary,
               onRefresh: controller.loadDeliveries,
-              child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                itemCount: items.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (context, index) {
-                  return _buildDeliveryCard(
-                    items[index],
-                    isUpcoming: isUpcoming,
-                  );
-                },
-              ),
+              child: items.isEmpty
+                  ? LayoutBuilder(
+                      builder: (context, constraints) {
+                        final hasSearch =
+                            controller.searchQuery.value.isNotEmpty;
+
+                        return ListView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          children: [
+                            ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight: constraints.maxHeight,
+                              ),
+                              child: _emptyState(
+                                icon: hasSearch
+                                    ? Icons.search_off_rounded
+                                    : Icons.local_shipping_outlined,
+                                title: hasSearch
+                                    ? 'No Deliveries Found'
+                                    : isUpcoming
+                                    ? 'No Upcoming Deliveries'
+                                    : 'No Deliveries At Gate',
+                                message: hasSearch
+                                    ? 'Try searching with another Delivery ID.'
+                                    : isUpcoming
+                                    ? 'New upcoming deliveries will appear here.'
+                                    : 'Deliveries marked At Gate will appear here.',
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    )
+                  : ListView.separated(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                      itemCount: items.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
+                      itemBuilder: (context, index) {
+                        return _buildDeliveryCard(
+                          items[index],
+                          isUpcoming: isUpcoming,
+                        );
+                      },
+                    ),
             );
           }),
         ),

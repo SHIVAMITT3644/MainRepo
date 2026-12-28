@@ -22,7 +22,9 @@ class GuardDailyPassController extends GetxController {
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
   final RxBool isLoading = false.obs;
-  final RxBool isMarkingAttendance = false.obs;
+  final RxBool hasLoadedOnce = false.obs;
+  final RxSet<String> markingStaffIds = <String>{}.obs;
+  final RxSet<String> checkingOutAttendanceIds = <String>{}.obs;
 
   final RxList<FlatModel> flatsWithStaff = <FlatModel>[].obs;
   final RxMap<String, List<DomesticStaffModel>> staffByFlat =
@@ -61,6 +63,14 @@ class GuardDailyPassController extends GetxController {
     if (staffId == null) return false;
 
     return checkedInStaff.any((item) => item.staff?.id == staffId);
+  }
+
+  bool isStaffLoading(String? staffId) {
+    return staffId != null && markingStaffIds.contains(staffId);
+  }
+
+  bool isCheckingOut(String? attendanceId) {
+    return attendanceId != null && checkingOutAttendanceIds.contains(attendanceId);
   }
 
   void updateSearch(String value) {
@@ -220,6 +230,7 @@ class GuardDailyPassController extends GetxController {
       );
     } finally {
       isLoading.value = false;
+      hasLoadedOnce.value = true;
     }
   }
 
@@ -238,14 +249,14 @@ class GuardDailyPassController extends GetxController {
       return;
     }
 
-    if (isMarkingAttendance.value) return;
+    if (markingStaffIds.contains(staffId)) return;
 
     if (isAttendanceMarked(staffId)) {
       AppSnackbar.error(message: 'Attendance is already marked for today.');
       return;
     }
 
-    isMarkingAttendance.value = true;
+    markingStaffIds.add(staffId);
 
     try {
       final response = await _attendanceApiService.checkIn(
@@ -269,7 +280,7 @@ class GuardDailyPassController extends GetxController {
         message: 'Unable to mark attendance. Please try again.',
       );
     } finally {
-      isMarkingAttendance.value = false;
+      markingStaffIds.remove(staffId);
     }
   }
 
@@ -281,9 +292,9 @@ class GuardDailyPassController extends GetxController {
       return;
     }
 
-    if (isMarkingAttendance.value) return;
+    if (checkingOutAttendanceIds.contains(attendanceId)) return;
 
-    isMarkingAttendance.value = true;
+    checkingOutAttendanceIds.add(attendanceId);
 
     try {
       final response = await _attendanceApiService.checkOut(attendanceId);
@@ -300,7 +311,7 @@ class GuardDailyPassController extends GetxController {
 
       if (index != -1) {
         checkedInStaff[index] = attendance.copyWith(
-          exitTime: updated.exitTime ?? DateTime.now(),
+          exitTime: updated.exitTime,
           markedOut: updated.markedOut ?? true,
         );
 
@@ -314,7 +325,7 @@ class GuardDailyPassController extends GetxController {
         message: 'Unable to mark checkout. Please try again.',
       );
     } finally {
-      isMarkingAttendance.value = false;
+      checkingOutAttendanceIds.remove(attendanceId);
     }
   }
 }

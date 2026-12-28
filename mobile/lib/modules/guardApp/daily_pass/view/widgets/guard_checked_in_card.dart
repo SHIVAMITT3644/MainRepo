@@ -18,7 +18,7 @@ class GuardCheckedInCard extends StatelessWidget {
   String _formatTime(DateTime? dateTime) {
     if (dateTime == null) return '--:--';
 
-    final time = TimeOfDay.fromDateTime(dateTime);
+    final time = TimeOfDay.fromDateTime(dateTime.toLocal());
     final hour = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
     final minute = time.minute.toString().padLeft(2, '0');
     final period = time.period == DayPeriod.am ? 'AM' : 'PM';
@@ -141,12 +141,14 @@ class GuardCheckedInCard extends StatelessWidget {
           ),
           if (!isCheckedOut) ...[
             const SizedBox(height: 14),
-            Obx(
-              () => SizedBox(
+            Obx(() {
+              final isLoading = controller.isCheckingOut(attendance.id);
+
+              return SizedBox(
                 width: double.infinity,
                 height: 43,
                 child: OutlinedButton(
-                  onPressed: controller.isMarkingAttendance.value
+                  onPressed: isLoading
                       ? null
                       : () => controller.checkOut(attendance),
                   style: OutlinedButton.styleFrom(
@@ -156,7 +158,7 @@ class GuardCheckedInCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(11),
                     ),
                   ),
-                  child: controller.isMarkingAttendance.value
+                  child: isLoading
                       ? const SizedBox(
                           height: 19,
                           width: 19,
@@ -173,8 +175,8 @@ class GuardCheckedInCard extends StatelessWidget {
                           ),
                         ),
                 ),
-              ),
-            ),
+              );
+            }),
           ],
         ],
       ),
